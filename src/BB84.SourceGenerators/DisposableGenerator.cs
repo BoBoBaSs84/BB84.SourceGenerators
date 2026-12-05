@@ -272,6 +272,11 @@ public sealed class DisposableGenerator : IIncrementalGenerator
 		sb.AppendLine("/// <inheritdoc/>");
 		sb.AppendLine("public async ValueTask DisposeAsync()");
 		sb.OpenBrace();
+		sb.AppendLine("if (_disposed)");
+		sb.Indent();
+		sb.AppendLine("return;");
+		sb.Outdent();
+		sb.AppendLine();
 		sb.AppendLine("await DisposeAsyncCore().ConfigureAwait(false);");
 		sb.AppendLine("Dispose(false);");
 		sb.AppendLine("GC.SuppressFinalize(this);");

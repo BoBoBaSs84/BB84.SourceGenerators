@@ -99,6 +99,30 @@ public sealed class DisposableGeneratorTests
 	}
 
 	[TestMethod]
+	public async Task DisposeAsyncShouldBeIdempotent()
+	{
+		FakeAsyncStream stream = new();
+		AsyncDisposableModel model = new(stream);
+
+		await model.DisposeAsync();
+		await model.DisposeAsync();
+
+		Assert.AreEqual(1, stream.DisposeCount);
+	}
+
+	[TestMethod]
+	public async Task DisposeAsyncAfterDisposeShouldNotDisposeFieldsAgain()
+	{
+		FakeAsyncStream stream = new();
+		AsyncDisposableModel model = new(stream);
+
+		model.Dispose();
+		await model.DisposeAsync();
+
+		Assert.AreEqual(1, stream.DisposeCount);
+	}
+
+	[TestMethod]
 	public void DisposeShouldHandleNullFields()
 	{
 		BasicDisposableModel model = new(null!, null!);
@@ -141,14 +165,20 @@ public class FakeAsyncStream : IAsyncDisposable, IDisposable
 {
 	public bool IsDisposed { get; private set; }
 
+	public int DisposeCount { get; private set; }
+
 	public ValueTask DisposeAsync()
 	{
 		IsDisposed = true;
+		DisposeCount++;
 		return default;
 	}
 
 	public void Dispose()
-		=> IsDisposed = true;
+	{
+		IsDisposed = true;
+		DisposeCount++;
+	}
 }
 
 #endregion
