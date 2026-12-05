@@ -71,9 +71,9 @@ If the attributes are not recognized, make sure that the `EmitCompilerGeneratedF
 
 ## Requirements
 
-- .NET Standard 2.0 or higher
-- C# 7.3 or higher
-- Supports .NET Framework 4.7.2+, .NET Core 2.0+, .NET 5+, .NET 6+, .NET 7+, .NET 8+
+- **Compiler:** Visual Studio 2022 17.12 or later, Visual Studio 2026, or the .NET SDK 9.0.100 or later (Roslyn 4.12+). Older compilers skip the generators with warning `CS9057`.
+- **Language:** C# 12 or later. Partial properties (`[GenerateNotifications]`, `[GenerateEnvironmentVariables]`) need C# 13.
+- **Target framework:** any, including .NET Framework. Projects whose default language version is older than C# 12 (.NET Framework, .NET Standard, .NET 7 and earlier) need `<LangVersion>12</LangVersion>` or later in the project file.
 
 ## How It Works
 

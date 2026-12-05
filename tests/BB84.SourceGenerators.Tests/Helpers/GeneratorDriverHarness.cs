@@ -68,11 +68,12 @@ internal static class GeneratorDriverHarness
 	/// <param name="source">The C# source to compile.</param>
 	/// <param name="nullable">The nullable context of the compilation.</param>
 	/// <param name="references">Optional references that replace the shared references.</param>
+	/// <param name="languageVersion">The C# language version the source is parsed with.</param>
 	/// <returns>The created compilation.</returns>
-	internal static CSharpCompilation CreateCompilation(string source, NullableContextOptions nullable = NullableContextOptions.Disable, IEnumerable<MetadataReference>? references = null)
+	internal static CSharpCompilation CreateCompilation(string source, NullableContextOptions nullable = NullableContextOptions.Disable, IEnumerable<MetadataReference>? references = null, LanguageVersion languageVersion = LanguageVersion.Latest)
 		=> CSharpCompilation.Create(
 			assemblyName: "GeneratorDriverHarnessAssembly",
-			syntaxTrees: [CSharpSyntaxTree.ParseText(source, ParseOptions)],
+			syntaxTrees: [CSharpSyntaxTree.ParseText(source, ParseOptions.WithLanguageVersion(languageVersion))],
 			references: references ?? References,
 			options: new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary, nullableContextOptions: nullable));
 
@@ -81,12 +82,13 @@ internal static class GeneratorDriverHarness
 	/// </summary>
 	/// <param name="generators">The generators to run after the attribute source generator.</param>
 	/// <param name="trackIncrementalGeneratorSteps">Whether incremental generator steps are tracked.</param>
+	/// <param name="languageVersion">The C# language version the generated sources are parsed with.</param>
 	/// <returns>The created generator driver.</returns>
-	internal static GeneratorDriver CreateDriver(IIncrementalGenerator[] generators, bool trackIncrementalGeneratorSteps = false)
+	internal static GeneratorDriver CreateDriver(IIncrementalGenerator[] generators, bool trackIncrementalGeneratorSteps = false, LanguageVersion languageVersion = LanguageVersion.Latest)
 		=> CSharpGeneratorDriver.Create(
 			generators: [new AttributeSourceGenerator().AsSourceGenerator(), .. generators.Select(GeneratorExtensions.AsSourceGenerator)],
 			additionalTexts: null,
-			parseOptions: ParseOptions,
+			parseOptions: ParseOptions.WithLanguageVersion(languageVersion),
 			optionsProvider: null,
 			driverOptions: new GeneratorDriverOptions(IncrementalGeneratorOutputKind.None, trackIncrementalGeneratorSteps));
 

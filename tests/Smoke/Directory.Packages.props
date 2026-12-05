@@ -1,0 +1,3 @@
+<Project>
+	<!-- Stops the repository central package management from flowing into the smoke consumer. -->
+</Project>

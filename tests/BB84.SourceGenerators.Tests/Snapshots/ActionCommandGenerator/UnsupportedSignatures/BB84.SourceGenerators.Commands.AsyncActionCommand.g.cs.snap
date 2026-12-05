@@ -31,6 +31,8 @@ namespace BB84.SourceGenerators.Commands
 		private readonly ActionCommand _cancelCommand;
 		private readonly Action<Exception>? _onException;
 		private CancellationTokenSource _cancellation = new();
+		private readonly bool _allowConcurrentExecutions;
+		private bool _isCancellationRequested;
 		private int _executionCount;
 
 		/// <summary>
@@ -46,7 +48,7 @@ namespace BB84.SourceGenerators.Commands
 		{
 			_cancelCommand = new ActionCommand(Cancel, () => IsExecuting);
 			_onException = onException;
-			CanStartExecution = allowConcurrentExecutions;
+			_allowConcurrentExecutions = allowConcurrentExecutions;
 		}
 
 		/// <summary>
@@ -62,7 +64,7 @@ namespace BB84.SourceGenerators.Commands
 		/// <summary>
 		/// Gets a value indicating whether cancellation has been requested for the currently executing operation.
 		/// </summary>
-		public bool IsCancellationRequested { get => IsExecuting && field; private set; }
+		public bool IsCancellationRequested { get => IsExecuting && _isCancellationRequested; private set => _isCancellationRequested = value; }
 
 		/// <summary>
 		/// Gets a command that, when executed, cancels the currently running operation.
@@ -72,7 +74,7 @@ namespace BB84.SourceGenerators.Commands
 		/// <summary>
 		/// Gets a value indicating whether a new execution may be started with respect to concurrency.
 		/// </summary>
-		protected bool CanStartExecution => field || !IsExecuting;
+		protected bool CanStartExecution => _allowConcurrentExecutions || !IsExecuting;
 
 		/// <summary>
 		/// Requests cancellation of the currently executing operation.
