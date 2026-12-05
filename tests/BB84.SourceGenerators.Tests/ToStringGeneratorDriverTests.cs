@@ -461,6 +461,16 @@ public sealed class ToStringGeneratorDriverTests
 	}
 
 	[TestMethod]
+	public void ControlCharactersInSeparatorAndNullPlaceholderShouldCompile()
+	{
+		ImmutableArray<Diagnostic> errors = CompileGenerated(@"
+	[GenerateToString(Separator = ""\n"", NullPlaceholder = ""\t<null>"")]
+	public partial class Person { public string? Name { get; set; } public int Age { get; set; } }");
+
+		Assert.IsEmpty(errors, string.Join(Environment.NewLine, errors));
+	}
+
+	[TestMethod]
 	public void SameNamedTypesInDifferentNamespacesShouldGetUniqueHintNames()
 	{
 		const string source = @"
