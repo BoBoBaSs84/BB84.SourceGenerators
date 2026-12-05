@@ -107,7 +107,7 @@ public sealed class CommandArgumentGenerator : IIncrementalGenerator
 		sb.CloseClassOrRecord(request.IsRecord);
 		sb.EndTypeFile(type.OuterClasses);
 
-		GeneratorHelpers.AddTypeSource(context, type.OuterClasses, type.Name, null, sb);
+		GeneratorHelpers.AddTypeSource(context, type.NamespaceName, type.OuterClasses, type.Name, null, sb);
 	}
 
 	private static void AppendUsage(SourceBuilder sb, string typeName, CommandArgumentRequest request)

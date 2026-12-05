@@ -85,7 +85,7 @@ public sealed class DisposableGenerator : IIncrementalGenerator
 		sb.CloseClass();
 		sb.EndTypeFile(type.OuterClasses);
 
-		GeneratorHelpers.AddTypeSource(context, type.OuterClasses, type.Name, "Disposable", sb);
+		GeneratorHelpers.AddTypeSource(context, type.NamespaceName, type.OuterClasses, type.Name, "Disposable", sb);
 	}
 
 	private static List<string> GetUsings(bool generateAsync)
