@@ -37,14 +37,14 @@ namespace TestNamespace
       {
         if (!errors.ContainsKey(nameof(Email)))
           errors[nameof(Email)] = new List<string>();
-        errors[nameof(Email)].Add("The field Email must match the regular expression '^[^@\\\\s]+@[^@\\\\s]+\\\\.[^@\\\\s]+$'.");
+        errors[nameof(Email)].Add("The field Email must match the regular expression '^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$'.");
       }
 
       if (OtherEmail != null && !s_regex0.IsMatch(OtherEmail))
       {
         if (!errors.ContainsKey(nameof(OtherEmail)))
           errors[nameof(OtherEmail)] = new List<string>();
-        errors[nameof(OtherEmail)].Add("The field OtherEmail must match the regular expression '^[^@\\\\s]+@[^@\\\\s]+\\\\.[^@\\\\s]+$'.");
+        errors[nameof(OtherEmail)].Add("The field OtherEmail must match the regular expression '^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$'.");
       }
 
       if (CompanyEmail != null && !new EmailAddressAttribute().IsValid(CompanyEmail))

@@ -190,6 +190,7 @@ public sealed class ValidatorGeneratorTests
 
 		Assert.IsNotEmpty(errors);
 		Assert.IsTrue(errors.ContainsKey("Email"));
+		Assert.AreEqual("The field Email must match the regular expression '^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$'.", errors["Email"][0]);
 	}
 
 	[TestMethod]

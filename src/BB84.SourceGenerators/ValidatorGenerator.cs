@@ -280,7 +280,7 @@ public sealed class ValidatorGenerator : IIncrementalGenerator
 
 	private static void AppendRegularExpressionValidation(SourceBuilder sb, string propertyName, ValidatorRule rule, Dictionary<string, RegexFieldInfo> regexFields)
 	{
-		string message = rule.ErrorMessage ?? $"The field {propertyName} must match the regular expression '{GeneratorHelpers.EscapeString(rule.Pattern!)}'.";
+		string message = rule.ErrorMessage ?? $"The field {propertyName} must match the regular expression '{rule.Pattern}'.";
 		string fieldName = regexFields[rule.Pattern!].FieldName;
 
 		sb.AppendLine($"if ({propertyName} != null && !{fieldName}.IsMatch({propertyName}))");
