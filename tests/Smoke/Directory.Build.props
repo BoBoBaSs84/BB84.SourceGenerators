@@ -1,0 +1,3 @@
+<Project>
+	<!-- Stops the repository Directory.Build.props from flowing into the smoke consumer. -->
+</Project>

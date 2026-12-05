@@ -51,7 +51,7 @@ public sealed class SingletonGenerator : IIncrementalGenerator
 		TypeTargetInfo type = request.Type;
 		SourceBuilder sb = new();
 
-		sb.BeginTypeFile(GeneratorNames.SingletonGeneratorFullName, type.NamespaceName, type.OuterClasses, []);
+		sb.BeginTypeFile(GeneratorNames.SingletonGeneratorFullName, type.NamespaceName, type.OuterClasses, request.UseLazy ? [NamespaceNames.System] : []);
 
 		AppendPartialClass(sb, type.Name, type.Accessibility, request.UseLazy, request.InstanceTypeName);
 

@@ -238,8 +238,7 @@ public sealed class SnapshotTests
 
 	/// <summary>
 	/// Runs the async disposal case against a minimal core library without <c>System.IAsyncDisposable</c>.
-	/// The runtime's own core library cannot be used: Mono's <c>mscorlib</c> defines the interface,
-	/// while the .NET Framework's does not, so the scenario would depend on the test host.
+	/// The minimal core library keeps the scenario independent of the test host's own core library.
 	/// </summary>
 	[TestMethod]
 	public void DisposableAsyncUnsupported()

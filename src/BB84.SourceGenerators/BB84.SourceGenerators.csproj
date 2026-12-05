@@ -16,12 +16,10 @@
 	</PropertyGroup>
 
 	<ItemGroup>
-		<PackageReference Include="Microsoft.CodeAnalysis.CSharp">
+		<!-- Roslyn 4.12 = VS 2022 17.12 / .NET SDK 9.0.100: a newer reference makes older compilers skip the generator (CS9057). Do not raise without updating the README requirements. -->
+		<PackageReference Include="Microsoft.CodeAnalysis.CSharp" VersionOverride="4.12.0">
 			<PrivateAssets>all</PrivateAssets>
 		</PackageReference>
-	</ItemGroup>
-	<ItemGroup>
-		<None Remove="bin\Debug\netstandard2.0\\BB84.SourceGenerators.dll" />
 	</ItemGroup>
 	<ItemGroup>
 		<EmbeddedResource Include="Attributes\ActionCommandAttribute.cs" LogicalName="ActionCommandAttribute.cs" />

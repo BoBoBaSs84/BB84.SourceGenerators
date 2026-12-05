@@ -18,7 +18,61 @@ env:
 
 jobs:
   build-and-test:
-    name: Build & Test
+    name: Build & Test (${{ matrix.framework }})
+    runs-on: ${{ matrix.os }}
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            framework: net10.0
+          - os: windows-latest
+            framework: net472
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+
+      - name: Restore dependencies
+        run: dotnet restore ${{ env.SOLUTION }}
+
+      - name: Build solution
+        run: dotnet build ${{ env.SOLUTION }} --configuration ${{ env.CONFIGURATION }}
+          --no-restore
+
+      - name: Run tests
+        run: dotnet test ${{ env.SOLUTION }} --configuration ${{ env.CONFIGURATION }} --no-build
+          --framework ${{ matrix.framework }} --report-trx --results-directory ${{ github.workspace }}/test-results
+
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: test-results-${{ matrix.framework }}
+          path: test-results/*.trx
+
+      - name: Validate NuGet package
+        if: matrix.os == 'ubuntu-latest'
+        run: dotnet pack src/BB84.SourceGenerators/BB84.SourceGenerators.csproj
+          --configuration ${{ env.CONFIGURATION }} --no-build --output ${{ github.workspace }}/artifacts
+
+      - name: Upload NuGet package artifact
+        if: matrix.os == 'ubuntu-latest'
+        uses: actions/upload-artifact@v7
+        with:
+          name: nuget-package
+          path: artifacts/*.nupkg
+
+  smoke-oldest-compiler:
+    name: Smoke Test (.NET SDK 9.0.1xx / VS 2022 17.12 compiler)
+    needs: build-and-test
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -30,37 +84,19 @@ jobs:
       - name: Setup .NET
         uses: actions/setup-dotnet@v6
         with:
-          global-json-file: global.json
+          global-json-file: tests/Smoke/global.json
 
-      - name: Install mono
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y mono-complete
-
-      - name: Restore dependencies
-        run: dotnet restore ${{ env.SOLUTION }}
-
-      - name: Build solution
-        run: dotnet build ${{ env.SOLUTION }} --configuration ${{ env.CONFIGURATION }}
-          --no-restore
-
-      - name: Run tests
-        run: dotnet test ${{ env.SOLUTION }} --configuration ${{ env.CONFIGURATION }} --no-build
-          --report-trx --results-directory ${{ github.workspace }}/test-results
-
-      - name: Upload test results
-        if: always()
-        uses: actions/upload-artifact@v7
-        with:
-          name: test-results
-          path: test-results/*.trx
-
-      - name: Validate NuGet package
-        run: dotnet pack src/BB84.SourceGenerators/BB84.SourceGenerators.csproj
-          --configuration ${{ env.CONFIGURATION }} --no-build --output ${{ github.workspace }}/artifacts
-
-      - name: Upload NuGet package artifact
-        uses: actions/upload-artifact@v7
+      - name: Download NuGet package artifact
+        uses: actions/download-artifact@v7
         with:
           name: nuget-package
-          path: artifacts/*.nupkg
+          path: artifacts
+
+      # dotnet resolves global.json from the working directory, so the smoke folder pins SDK 9.0.1xx.
+      - name: Build smoke consumer
+        working-directory: tests/Smoke
+        run: dotnet build Smoke.csproj
+
+      - name: Run smoke consumer
+        working-directory: tests/Smoke
+        run: dotnet run --project Smoke.csproj --no-build

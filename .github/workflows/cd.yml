@@ -12,8 +12,34 @@ env:
   CONFIGURATION: Release
 
 jobs:
+  test-netfx:
+    name: Test (.NET Framework)
+    runs-on: windows-latest
+    permissions:
+      contents: read
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+
+      - name: Restore dependencies
+        run: dotnet restore ${{ env.SOLUTION }}
+
+      - name: Build solution
+        run: dotnet build ${{ env.SOLUTION }} --configuration ${{ env.CONFIGURATION }} --no-restore
+
+      - name: Run tests
+        run: dotnet test ${{ env.SOLUTION }} --configuration ${{ env.CONFIGURATION }} --no-build
+          --framework net472
+
   deploy:
     name: Build, Test & Publish
+    needs: test-netfx
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -27,11 +53,6 @@ jobs:
         uses: actions/setup-dotnet@v6
         with:
           global-json-file: global.json
-
-      - name: Install mono
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y mono-complete        
 
       - name: Extract version from tag
         id: version
@@ -52,7 +73,7 @@ jobs:
 
       - name: Run tests
         run: dotnet test ${{ env.SOLUTION }} --configuration ${{ env.CONFIGURATION }} --no-build
-          --report-trx --results-directory ${{ github.workspace }}/test-results
+          --framework net10.0 --report-trx --results-directory ${{ github.workspace }}/test-results
 
       - name: Upload test results
         if: always()
