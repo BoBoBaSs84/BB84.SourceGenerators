@@ -54,6 +54,10 @@ public sealed class GeneratorHelpersTests
 		=> Assert.AreEqual("a\\\\b\\\"c", GeneratorHelpers.EscapeString("a\\b\"c"));
 
 	[TestMethod]
+	public void EscapeStringShouldEscapeNewlinesAndControlCharacters()
+		=> Assert.AreEqual("a\\r\\nb\\tc\\0d\\u0001\\\"", GeneratorHelpers.EscapeString("a\r\nb\tc\0d\u0001\""));
+
+	[TestMethod]
 	public void EscapeVerbatimStringShouldDoubleQuotesOnly()
 		=> Assert.AreEqual("a\\b\"\"c", GeneratorHelpers.EscapeVerbatimString("a\\b\"c"));
 

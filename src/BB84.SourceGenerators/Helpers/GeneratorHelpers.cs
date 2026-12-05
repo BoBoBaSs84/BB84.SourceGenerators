@@ -199,12 +199,16 @@ internal static class GeneratorHelpers
 	}
 
 	/// <summary>
-	/// Escapes a string for use in a regular string literal.
+	/// Escapes a string for use in a regular string literal, including newlines and other control characters.
 	/// </summary>
 	/// <param name="value">The string value to escape.</param>
 	/// <returns>The escaped string.</returns>
 	internal static string EscapeString(string value)
-		=> value.Replace("\\", "\\\\").Replace("\"", "\\\"");
+	{
+		// quote: false would leave double quotes unescaped, so quote and strip the surrounding quotes.
+		string literal = SymbolDisplay.FormatLiteral(value, quote: true);
+		return literal.Substring(1, literal.Length - 2);
+	}
 
 	/// <summary>
 	/// Escapes a string for use in a verbatim string literal.
