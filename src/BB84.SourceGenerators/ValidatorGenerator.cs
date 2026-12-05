@@ -76,7 +76,7 @@ public sealed class ValidatorGenerator : IIncrementalGenerator
 
 		sb.EndTypeFile(type.OuterClasses);
 
-		GeneratorHelpers.AddTypeSource(context, type.OuterClasses, type.Name, "Validator", sb);
+		GeneratorHelpers.AddTypeSource(context, type.NamespaceName, type.OuterClasses, type.Name, "Validator", sb);
 	}
 
 	private static void AppendPartialClass(SourceBuilder sb, string className, string accessibility, EquatableArray<ValidatorProperty> validatedProperties, bool implementsIValidatableObject)

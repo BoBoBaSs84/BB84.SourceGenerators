@@ -76,7 +76,7 @@ public sealed class EqualityGenerator : IIncrementalGenerator
 
 		sb.EndTypeFile(type.OuterClasses);
 
-		GeneratorHelpers.AddTypeSource(context, type.OuterClasses, type.Name, "Equality", sb);
+		GeneratorHelpers.AddTypeSource(context, type.NamespaceName, type.OuterClasses, type.Name, "Equality", sb);
 	}
 
 	private static void AppendPartialType(SourceBuilder sb, string typeName, string accessibility, ImmutableArray<PropertyDescriptor> properties, bool isStruct)

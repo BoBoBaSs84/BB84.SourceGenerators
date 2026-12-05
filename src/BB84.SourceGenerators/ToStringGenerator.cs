@@ -110,7 +110,7 @@ public sealed class ToStringGenerator : IIncrementalGenerator
 
 		sb.EndTypeFile(type.OuterClasses);
 
-		GeneratorHelpers.AddTypeSource(context, type.OuterClasses, type.Name, "ToString", sb);
+		GeneratorHelpers.AddTypeSource(context, type.NamespaceName, type.OuterClasses, type.Name, "ToString", sb);
 	}
 
 	private static void AppendPartialType(SourceBuilder sb, string className, string accessibility, ImmutableArray<PropertyDescriptor> properties, CollectionFormat collectionFormat, string separator, bool formattable, string? nullPlaceholder, bool isRecord, bool printMembersIsOverride, bool isStruct)

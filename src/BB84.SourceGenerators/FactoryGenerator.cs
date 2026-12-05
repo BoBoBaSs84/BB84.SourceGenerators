@@ -73,7 +73,7 @@ public sealed class FactoryGenerator : IIncrementalGenerator
 
 		sb.EndTypeFile(type.OuterClasses);
 
-		GeneratorHelpers.AddTypeSource(context, type.OuterClasses, type.Name, "Factory", sb);
+		GeneratorHelpers.AddTypeSource(context, type.NamespaceName, type.OuterClasses, type.Name, "Factory", sb);
 	}
 
 	/// <summary>

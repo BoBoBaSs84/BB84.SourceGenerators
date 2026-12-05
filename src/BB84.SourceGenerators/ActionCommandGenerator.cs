@@ -449,7 +449,7 @@ public sealed class ActionCommandGenerator : IIncrementalGenerator
 		sb.CloseClassOrRecord(type.IsRecord);
 		sb.EndTypeFile(type.OuterClasses);
 
-		GeneratorHelpers.AddTypeSource(context, type.OuterClasses, type.TypeName, request.CommandName, sb);
+		GeneratorHelpers.AddTypeSource(context, type.NamespaceName, type.OuterClasses, type.TypeName, request.CommandName, sb);
 	}
 
 	private static void AppendCancelCommandProperty(SourceBuilder sb, string commandName, string cancelCommandName, string staticModifier)

@@ -70,7 +70,7 @@ public sealed class EnumeratorExtensionsGenerator : IIncrementalGenerator
 		sb.CloseClass();
 		sb.CloseNamespace();
 
-		context.AddSource(GeneratorHelpers.BuildHintName(enumName), sb.ToString());
+		context.AddSource(GeneratorHelpers.BuildHintName(request.NamespaceName, enumName), sb.ToString());
 	}
 
 	private static GeneratorResult<EnumeratorExtensionsRequest>? Transform(GeneratorAttributeSyntaxContext context, CancellationToken cancellationToken)

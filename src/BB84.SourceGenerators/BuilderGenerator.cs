@@ -61,7 +61,7 @@ public sealed class BuilderGenerator : IIncrementalGenerator
 
 		sb.EndTypeFile(type.OuterClasses);
 
-		GeneratorHelpers.AddTypeSource(context, type.OuterClasses, builderClassName, null, sb);
+		GeneratorHelpers.AddTypeSource(context, type.NamespaceName, type.OuterClasses, builderClassName, null, sb);
 	}
 
 	private static void AppendBuilderClass(SourceBuilder sb, string className, string builderClassName, string accessibility, ImmutableArray<PropertyDescriptor> properties)

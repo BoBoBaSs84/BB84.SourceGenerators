@@ -272,7 +272,7 @@ public sealed class AutoMapperGenerator : IIncrementalGenerator
 		sb.CloseOuterClasses(request.OuterClasses);
 		sb.CloseNamespace();
 
-		string hintName = GeneratorHelpers.BuildHintName(request.OuterClasses, $"{request.ContainingTypeName}.{request.MethodName}", "AutoMapper");
+		string hintName = GeneratorHelpers.BuildHintName(request.Namespace, request.OuterClasses, $"{request.ContainingTypeName}.{request.MethodName}", "AutoMapper");
 
 		context.AddSource(hintName, sb.ToString());
 	}

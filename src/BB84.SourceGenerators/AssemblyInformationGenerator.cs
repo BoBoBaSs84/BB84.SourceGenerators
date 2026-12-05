@@ -78,7 +78,7 @@ public sealed class AssemblyInformationGenerator : IIncrementalGenerator
 
 		sb.EndTypeFile(type.OuterClasses);
 
-		GeneratorHelpers.AddTypeSource(context, type.OuterClasses, type.Name, "AssemblyInformation", sb);
+		GeneratorHelpers.AddTypeSource(context, type.NamespaceName, type.OuterClasses, type.Name, "AssemblyInformation", sb);
 	}
 
 	private static void AppendPartialClass(SourceBuilder sb, string className, string accessibility, EquatableArray<string> constantValues, EquatableArray<(string AttributeName, EquatableArray<string> Values)> otherAttributes)

@@ -114,7 +114,7 @@ public sealed class IniFileGenerator : IIncrementalGenerator
 		sb.CloseClass();
 		sb.EndTypeFile(type.OuterClasses);
 
-		GeneratorHelpers.AddTypeSource(context, type.OuterClasses, type.Name, null, sb);
+		GeneratorHelpers.AddTypeSource(context, type.NamespaceName, type.OuterClasses, type.Name, null, sb);
 	}
 
 	private static void AppendReadMethod(SourceBuilder sb, string className, EquatableArray<IniFileSection> sections, string stringComparison)

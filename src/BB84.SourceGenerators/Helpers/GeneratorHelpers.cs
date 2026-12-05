@@ -150,41 +150,52 @@ internal static class GeneratorHelpers
 
 	/// <summary>
 	/// Adds the source built by <paramref name="sb"/> to the compilation, using the hint name
-	/// produced by <see cref="BuildHintName(IReadOnlyList{ValueTuple{string, string}}, string, string?)"/>.
+	/// produced by <see cref="BuildHintName(string, IReadOnlyList{ValueTuple{string, string}}, string, string?)"/>.
 	/// </summary>
 	/// <param name="context">The source production context.</param>
+	/// <param name="namespaceName">The namespace of the type, or an empty string for the global namespace.</param>
 	/// <param name="outerClasses">The outer (nesting) classes, from outermost to innermost.</param>
 	/// <param name="typeName">The name of the generated or extended type.</param>
 	/// <param name="feature">The optional feature suffix (e.g., "Equality").</param>
 	/// <param name="sb">The source builder containing the generated source.</param>
-	internal static void AddTypeSource(SourceProductionContext context, IReadOnlyList<(string Accessibility, string Name)> outerClasses, string typeName, string? feature, SourceBuilder sb)
-		=> context.AddSource(BuildHintName(outerClasses, typeName, feature), sb.ToString());
+	internal static void AddTypeSource(SourceProductionContext context, string namespaceName, IReadOnlyList<(string Accessibility, string Name)> outerClasses, string typeName, string? feature, SourceBuilder sb)
+		=> context.AddSource(BuildHintName(namespaceName, outerClasses, typeName, feature), sb.ToString());
 
 	/// <summary>
 	/// Builds the hint name for a generated source file, in the form
-	/// <c>{Outer.Classes.}{TypeName}{.Feature}.g.cs</c>.
+	/// <c>{Namespace.}{Outer.Classes.}{TypeName}{.Feature}.g.cs</c>. The namespace keeps hint names
+	/// unique for same-named types in different namespaces.
 	/// </summary>
+	/// <param name="namespaceName">The namespace of the type, or an empty string for the global namespace.</param>
 	/// <param name="outerClasses">The outer (nesting) classes, from outermost to innermost.</param>
 	/// <param name="typeName">The name of the generated or extended type.</param>
 	/// <param name="feature">The optional feature suffix (e.g., "Equality").</param>
 	/// <returns>The hint name to pass to <see cref="SourceProductionContext.AddSource(string, string)"/>.</returns>
-	internal static string BuildHintName(IReadOnlyList<(string Accessibility, string Name)> outerClasses, string typeName, string? feature = null)
-		=> BuildHintName(outerClasses.Select(static o => o.Name), outerClasses.Count, typeName, feature);
+	internal static string BuildHintName(string namespaceName, IReadOnlyList<(string Accessibility, string Name)> outerClasses, string typeName, string? feature = null)
+		=> BuildHintName(namespaceName, outerClasses.Select(static o => o.Name), typeName, feature);
 
-	/// <inheritdoc cref="BuildHintName(IReadOnlyList{ValueTuple{string, string}}, string, string?)"/>
-	internal static string BuildHintName(string typeName, string? feature = null)
-		=> BuildHintName([], 0, typeName, feature);
+	/// <inheritdoc cref="BuildHintName(string, IReadOnlyList{ValueTuple{string, string}}, string, string?)"/>
+	internal static string BuildHintName(string namespaceName, string typeName, string? feature = null)
+		=> BuildHintName(namespaceName, Array.Empty<string>(), typeName, feature);
 
-	/// <inheritdoc cref="BuildHintName(IReadOnlyList{ValueTuple{string, string}}, string, string?)"/>
-	internal static string BuildHintName(IReadOnlyList<(string Accessibility, string Name, bool IsStatic)> outerClasses, string typeName, string? feature = null)
-		=> BuildHintName(outerClasses.Select(static o => o.Name), outerClasses.Count, typeName, feature);
+	/// <inheritdoc cref="BuildHintName(string, IReadOnlyList{ValueTuple{string, string}}, string, string?)"/>
+	internal static string BuildHintName(string namespaceName, IReadOnlyList<(string Accessibility, string Name, bool IsStatic)> outerClasses, string typeName, string? feature = null)
+		=> BuildHintName(namespaceName, outerClasses.Select(static o => o.Name), typeName, feature);
 
-	private static string BuildHintName(IEnumerable<string> outerClassNames, int outerClassCount, string typeName, string? feature)
+	private static string BuildHintName(string namespaceName, IEnumerable<string> outerClassNames, string typeName, string? feature)
 	{
-		string prefix = outerClassCount > 0 ? $"{string.Join(".", outerClassNames)}." : string.Empty;
-		string suffix = feature is null ? string.Empty : $".{feature}";
+		List<string> parts = [];
 
-		return $"{prefix}{typeName}{suffix}.g.cs";
+		if (namespaceName.Length > 0)
+			parts.Add(namespaceName);
+
+		parts.AddRange(outerClassNames);
+		parts.Add(typeName);
+
+		if (feature is not null)
+			parts.Add(feature);
+
+		return $"{string.Join(".", parts)}.g.cs";
 	}
 
 	/// <summary>

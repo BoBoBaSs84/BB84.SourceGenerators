@@ -460,6 +460,30 @@ public sealed class ToStringGeneratorDriverTests
 		Assert.DoesNotContain("Ignored", src);
 	}
 
+	[TestMethod]
+	public void SameNamedTypesInDifferentNamespacesShouldGetUniqueHintNames()
+	{
+		const string source = @"
+using BB84.SourceGenerators.Attributes;
+
+namespace App.Models { [GenerateToString] public partial class User { public string Name { get; set; } = """"; } }
+namespace App.Dto { [GenerateToString] public partial class User { public string Name { get; set; } = """"; } }";
+		CSharpCompilation compilation = CSharpCompilation.Create(
+			assemblyName: "ToStringDriverTestAssembly",
+			syntaxTrees: [CSharpSyntaxTree.ParseText(source)],
+			references: References,
+			options: new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary));
+
+		GeneratorDriver driver = CSharpGeneratorDriver.Create(new AttributeSourceGenerator(), new ToStringGenerator());
+		GeneratorDriverRunResult runResult = driver.RunGenerators(compilation).GetRunResult();
+		GeneratorRunResult toStringResult = runResult.Results.Single(r => r.Generator.GetGeneratorType() == typeof(ToStringGenerator));
+
+		Assert.IsNull(toStringResult.Exception);
+		string[] expected = ["App.Dto.User.ToString.g.cs", "App.Models.User.ToString.g.cs"];
+		string[] hintNames = [.. toStringResult.GeneratedSources.Select(s => s.HintName).OrderBy(h => h, StringComparer.Ordinal)];
+		CollectionAssert.AreEqual(expected, hintNames);
+	}
+
 	private static ImmutableArray<Diagnostic> CompileGenerated(string members)
 	{
 		string source = $@"

@@ -66,7 +66,7 @@ public sealed class CloneableGenerator : IIncrementalGenerator
 
 		sb.EndTypeFile(type.OuterClasses);
 
-		GeneratorHelpers.AddTypeSource(context, type.OuterClasses, type.Name, FeatureName, sb);
+		GeneratorHelpers.AddTypeSource(context, type.NamespaceName, type.OuterClasses, type.Name, FeatureName, sb);
 	}
 
 	private static void ExecuteStruct(SourceProductionContext context, CloneableRequest request)
@@ -82,7 +82,7 @@ public sealed class CloneableGenerator : IIncrementalGenerator
 
 		sb.EndTypeFile(type.OuterClasses);
 
-		GeneratorHelpers.AddTypeSource(context, type.OuterClasses, type.Name, FeatureName, sb);
+		GeneratorHelpers.AddTypeSource(context, type.NamespaceName, type.OuterClasses, type.Name, FeatureName, sb);
 	}
 
 	private static List<string> GetUsings(ImmutableArray<PropertyDescriptor> properties)

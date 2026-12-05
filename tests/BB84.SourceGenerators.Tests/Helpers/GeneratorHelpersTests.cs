@@ -248,8 +248,18 @@ namespace My.Space
 	[TestMethod]
 	public void BuildHintNameWithoutOuterClassesShouldAppendOptionalFeature()
 	{
-		Assert.AreEqual("Point.g.cs", GeneratorHelpers.BuildHintName("Point"));
-		Assert.AreEqual("Point.Cloneable.g.cs", GeneratorHelpers.BuildHintName("Point", "Cloneable"));
+		Assert.AreEqual("Point.g.cs", GeneratorHelpers.BuildHintName(string.Empty, "Point"));
+		Assert.AreEqual("Point.Cloneable.g.cs", GeneratorHelpers.BuildHintName(string.Empty, "Point", "Cloneable"));
+	}
+
+	[TestMethod]
+	public void BuildHintNameShouldPrefixNamespaceAndOuterClasses()
+	{
+		(string, string)[] outerClasses = [("public", "Outer"), ("internal", "Inner")];
+
+		Assert.AreEqual("App.Models.Point.g.cs", GeneratorHelpers.BuildHintName("App.Models", "Point"));
+		Assert.AreEqual("App.Models.Outer.Inner.Point.Equality.g.cs", GeneratorHelpers.BuildHintName("App.Models", outerClasses, "Point", "Equality"));
+		Assert.AreEqual("Outer.Inner.Point.g.cs", GeneratorHelpers.BuildHintName(string.Empty, outerClasses, "Point"));
 	}
 
 	[TestMethod]

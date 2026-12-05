@@ -30,8 +30,8 @@ public sealed class AbstractionGenerator : IIncrementalGenerator
 
 	private static void Execute(SourceProductionContext context, AbstractionRequest request)
 	{
-		context.AddSource(GeneratorHelpers.BuildHintName(request.AbstractionName), GenerateAbstractionSource(request));
-		context.AddSource(GeneratorHelpers.BuildHintName(request.ImplementationName), GenerateImplementationSource(request));
+		context.AddSource(GeneratorHelpers.BuildHintName(request.AbstractionNamespace, request.AbstractionName), GenerateAbstractionSource(request));
+		context.AddSource(GeneratorHelpers.BuildHintName(request.ImplementationNamespace, request.ImplementationName), GenerateImplementationSource(request));
 	}
 
 	/// <summary>

@@ -116,7 +116,7 @@ public sealed class EnvironmentVariablesGenerator : IIncrementalGenerator
 		sb.CloseClassOrRecord(request.IsRecord);
 		sb.EndTypeFile(type.OuterClasses);
 
-		GeneratorHelpers.AddTypeSource(context, type.OuterClasses, type.Name, null, sb);
+		GeneratorHelpers.AddTypeSource(context, type.NamespaceName, type.OuterClasses, type.Name, null, sb);
 	}
 
 	private static void AppendReadMethods(SourceBuilder sb, string typeName, EquatableArray<EnvironmentVariablesProperty> properties)
