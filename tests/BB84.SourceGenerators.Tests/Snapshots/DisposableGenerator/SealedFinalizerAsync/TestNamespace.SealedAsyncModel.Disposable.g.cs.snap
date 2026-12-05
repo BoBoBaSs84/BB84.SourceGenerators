@@ -70,6 +70,9 @@ namespace TestNamespace
     /// <inheritdoc/>
     public async ValueTask DisposeAsync()
     {
+      if (_disposed)
+        return;
+
       await DisposeAsyncCore().ConfigureAwait(false);
       Dispose(false);
       GC.SuppressFinalize(this);
