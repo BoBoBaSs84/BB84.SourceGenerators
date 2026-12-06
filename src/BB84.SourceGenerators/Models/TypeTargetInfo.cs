@@ -17,13 +17,13 @@ namespace BB84.SourceGenerators.Models;
 /// <param name="Name">The name of the type.</param>
 /// <param name="NamespaceName">The namespace of the type.</param>
 /// <param name="Accessibility">The accessibility keyword of the type.</param>
-/// <param name="OuterClasses">The outer (nesting) classes, from outermost to innermost.</param>
+/// <param name="OuterClasses">The outer (nesting) types, from outermost to innermost.</param>
 /// <param name="IdentifierLocation">The location of the type identifier, used for diagnostics.</param>
 internal sealed record TypeTargetInfo(
 	string Name,
 	string NamespaceName,
 	string Accessibility,
-	EquatableArray<(string Accessibility, string Name)> OuterClasses,
+	EquatableArray<OuterTypeInfo> OuterClasses,
 	LocationInfo? IdentifierLocation)
 {
 	/// <summary>

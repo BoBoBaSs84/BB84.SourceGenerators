@@ -15,7 +15,7 @@ namespace BB84.SourceGenerators.Requests;
 /// <param name="ContainingTypeAccessibility"> Gets or sets the accessibility keyword of the containing type. </param>
 /// <param name="ContainingTypeName"> Gets or sets the name of the containing type. </param>
 /// <param name="ContainingTypeIsStatic"> Gets or sets whether the containing type is static. </param>
-/// <param name="OuterClasses"> Gets or sets the outer (nesting) class declarations. </param>
+/// <param name="OuterClasses"> Gets or sets the outer (nesting) type declarations. </param>
 /// <param name="MethodAccessibility"> Gets or sets the accessibility keyword of the method. </param>
 /// <param name="MethodIsStatic"> Gets or sets whether the method is static. </param>
 /// <param name="MethodName"> Gets or sets the name of the method. </param>
@@ -30,7 +30,7 @@ internal sealed record AutoMapperRequest(
 	string ContainingTypeAccessibility,
 	string ContainingTypeName,
 	bool ContainingTypeIsStatic,
-	EquatableArray<(string Accessibility, string Name, bool IsStatic)> OuterClasses,
+	EquatableArray<OuterTypeInfo> OuterClasses,
 	string MethodAccessibility,
 	bool MethodIsStatic,
 	string MethodName,

@@ -11,7 +11,7 @@
 
 namespace TestNamespace
 {
-  public partial class Outer
+  public static partial class Outer
   {
     public partial class ShapeFactory
     {

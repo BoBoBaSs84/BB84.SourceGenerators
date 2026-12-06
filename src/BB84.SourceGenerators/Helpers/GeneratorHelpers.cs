@@ -5,6 +5,7 @@
 // LICENSE file in the root directory of this source tree.
 using System.Collections.Immutable;
 
+using BB84.SourceGenerators.Analyzers;
 using BB84.SourceGenerators.Attributes;
 using BB84.SourceGenerators.Extensions;
 using BB84.SourceGenerators.Models;
@@ -62,23 +63,51 @@ internal static class GeneratorHelpers
 	};
 
 	/// <summary>
-	/// Gets the list of outer (nesting) classes for a given type declaration.
+	/// Gets the list of outer (nesting) types for a given type declaration.
 	/// </summary>
 	/// <param name="typeDeclaration">The type declaration syntax.</param>
-	/// <returns>A list of tuples containing the accessibility and name of each outer class, from outermost to innermost.</returns>
-	internal static List<(string Accessibility, string Name)> GetOuterClasses(TypeDeclarationSyntax typeDeclaration)
+	/// <returns>The outer types, from outermost to innermost.</returns>
+	internal static List<OuterTypeInfo> GetOuterClasses(TypeDeclarationSyntax typeDeclaration)
 	{
-		List<(string Accessibility, string Name)> outerTypes = [];
+		List<OuterTypeInfo> outerTypes = [];
 		SyntaxNode? parent = typeDeclaration.Parent;
 
 		while (parent is TypeDeclarationSyntax parentType)
 		{
-			outerTypes.Add((GetAccessibility(parentType), parentType.Identifier.Text));
+			outerTypes.Add(CreateOuterType(parentType));
 			parent = parentType.Parent;
 		}
 
 		outerTypes.Reverse();
 		return outerTypes;
+	}
+
+	/// <summary>
+	/// Creates the description of an outer type, whose partial declaration repeats the declared modifiers,
+	/// type keyword and type parameters, so that it matches every other declaration of the type.
+	/// </summary>
+	/// <param name="typeDeclaration">The outer type declaration syntax.</param>
+	/// <returns>The outer type description.</returns>
+	private static OuterTypeInfo CreateOuterType(TypeDeclarationSyntax typeDeclaration)
+	{
+		List<string> parts = [.. typeDeclaration.Modifiers.Where(static m => !m.IsKind(SyntaxKind.PartialKeyword)).Select(static m => m.Text)];
+		parts.Add("partial");
+		parts.Add(typeDeclaration.Keyword.Text);
+
+		if (typeDeclaration is RecordDeclarationSyntax record && !record.ClassOrStructKeyword.IsKind(SyntaxKind.None))
+			parts.Add(record.ClassOrStructKeyword.Text);
+
+		string name = typeDeclaration.Identifier.Text;
+		string typeParameters = string.Empty;
+
+		if (typeDeclaration.TypeParameterList is TypeParameterListSyntax typeParameterList)
+		{
+			IEnumerable<string> parameters = typeParameterList.Parameters.Select(static p => p.VarianceKeyword.IsKind(SyntaxKind.None) ? p.Identifier.Text : $"{p.VarianceKeyword.Text} {p.Identifier.Text}");
+			typeParameters = $"<{string.Join(", ", parameters)}>";
+			name = $"{name}`{typeParameterList.Parameters.Count}";
+		}
+
+		return new OuterTypeInfo(name, $"{string.Join(" ", parts)} {typeDeclaration.Identifier.Text}{typeParameters}");
 	}
 
 	/// <summary>
@@ -150,7 +179,7 @@ internal static class GeneratorHelpers
 
 	/// <summary>
 	/// Adds the source built by <paramref name="sb"/> to the compilation, using the hint name
-	/// produced by <see cref="BuildHintName(string, IReadOnlyList{ValueTuple{string, string}}, string, string?)"/>.
+	/// produced by <see cref="BuildHintName(string, IReadOnlyList{OuterTypeInfo}, string, string?)"/>.
 	/// </summary>
 	/// <param name="context">The source production context.</param>
 	/// <param name="namespaceName">The namespace of the type, or an empty string for the global namespace.</param>
@@ -158,7 +187,7 @@ internal static class GeneratorHelpers
 	/// <param name="typeName">The name of the generated or extended type.</param>
 	/// <param name="feature">The optional feature suffix (e.g., "Equality").</param>
 	/// <param name="sb">The source builder containing the generated source.</param>
-	internal static void AddTypeSource(SourceProductionContext context, string namespaceName, IReadOnlyList<(string Accessibility, string Name)> outerClasses, string typeName, string? feature, SourceBuilder sb)
+	internal static void AddTypeSource(SourceProductionContext context, string namespaceName, IReadOnlyList<OuterTypeInfo> outerClasses, string typeName, string? feature, SourceBuilder sb)
 		=> context.AddSource(BuildHintName(namespaceName, outerClasses, typeName, feature), sb.ToString());
 
 	/// <summary>
@@ -171,16 +200,12 @@ internal static class GeneratorHelpers
 	/// <param name="typeName">The name of the generated or extended type.</param>
 	/// <param name="feature">The optional feature suffix (e.g., "Equality").</param>
 	/// <returns>The hint name to pass to <see cref="SourceProductionContext.AddSource(string, string)"/>.</returns>
-	internal static string BuildHintName(string namespaceName, IReadOnlyList<(string Accessibility, string Name)> outerClasses, string typeName, string? feature = null)
+	internal static string BuildHintName(string namespaceName, IReadOnlyList<OuterTypeInfo> outerClasses, string typeName, string? feature = null)
 		=> BuildHintName(namespaceName, outerClasses.Select(static o => o.Name), typeName, feature);
 
-	/// <inheritdoc cref="BuildHintName(string, IReadOnlyList{ValueTuple{string, string}}, string, string?)"/>
+	/// <inheritdoc cref="BuildHintName(string, IReadOnlyList{OuterTypeInfo}, string, string?)"/>
 	internal static string BuildHintName(string namespaceName, string typeName, string? feature = null)
 		=> BuildHintName(namespaceName, Array.Empty<string>(), typeName, feature);
-
-	/// <inheritdoc cref="BuildHintName(string, IReadOnlyList{ValueTuple{string, string}}, string, string?)"/>
-	internal static string BuildHintName(string namespaceName, IReadOnlyList<(string Accessibility, string Name, bool IsStatic)> outerClasses, string typeName, string? feature = null)
-		=> BuildHintName(namespaceName, outerClasses.Select(static o => o.Name), typeName, feature);
 
 	private static string BuildHintName(string namespaceName, IEnumerable<string> outerClassNames, string typeName, string? feature)
 	{
@@ -254,7 +279,10 @@ internal static class GeneratorHelpers
 	{
 		IncrementalValuesProvider<GeneratorResult<TRequest>> results =
 			context.SyntaxProvider
-				.ForAttributeWithMetadataName(attributeMetadataName, predicate, transform)
+				.ForAttributeWithMetadataName(attributeMetadataName, predicate, (syntaxContext, cancellationToken) =>
+					CreateGenericTypeDiagnostic(syntaxContext, attributeMetadataName) is DiagnosticInfo diagnostic
+						? GeneratorResult<TRequest>.FromDiagnostics(diagnostic)
+						: transform(syntaxContext, cancellationToken))
 				.WithTrackingName(trackingName)
 				.Where(static result => result is not null)
 				.Select(static (result, _) => result!);
@@ -270,6 +298,30 @@ internal static class GeneratorHelpers
 				foreach (DiagnosticInfo diagnostic in input.Left)
 					spc.ReportDiagnostic(diagnostic.ToDiagnostic(input.Right));
 			});
+	}
+
+	/// <summary>
+	/// Creates the diagnostic for an attributed generic type, or a member of one: generated partial
+	/// declarations do not repeat the type parameters of the type they extend.
+	/// </summary>
+	/// <param name="context">The context of the attributed node.</param>
+	/// <param name="attributeMetadataName">The fully qualified metadata name of the attribute.</param>
+	/// <returns>The diagnostic, or <see langword="null"/> if the type is not generic.</returns>
+	private static DiagnosticInfo? CreateGenericTypeDiagnostic(GeneratorAttributeSyntaxContext context, string attributeMetadataName)
+	{
+		INamedTypeSymbol? type = context.TargetSymbol as INamedTypeSymbol ?? context.TargetSymbol.ContainingType;
+		if (type is null || type.Arity == 0)
+			return null;
+
+		SyntaxToken identifier = context.TargetNode switch
+		{
+			BaseTypeDeclarationSyntax typeDeclaration => typeDeclaration.Identifier,
+			MethodDeclarationSyntax methodDeclaration => methodDeclaration.Identifier,
+			_ => context.TargetNode.GetFirstToken(),
+		};
+
+		string attributeName = StripAttributeSuffix(attributeMetadataName.Substring(attributeMetadataName.LastIndexOf('.') + 1));
+		return DiagnosticInfo.Create(DiagnosticDescriptors.GenericTypeNotSupportedDiagnostic, LocationInfo.From(identifier), attributeName, type.ToDisplayString(SymbolDisplayFormat.MinimallyQualifiedFormat));
 	}
 
 	/// <summary>

@@ -504,6 +504,40 @@ namespace App.Dto { [GenerateToString] public partial class User { public string
 		CollectionAssert.AreEqual(expected, hintNames);
 	}
 
+	[TestMethod]
+	public void TypesNestedInStructRecordOrGenericTypesShouldCompile()
+	{
+		ImmutableArray<Diagnostic> errors = CompileGenerated(@"
+	public partial struct Outer { [GenerateToString] public partial class Inner { public int A { get; set; } } }
+	public readonly partial record struct Point { [GenerateToString] internal partial class Inner { public int A { get; set; } } }
+	public partial class Container<TItem> where TItem : class { [GenerateToString] public partial class Inner { public TItem? Item { get; set; } } }
+	internal static partial class Root { [GenerateToString] public partial struct Inner { public int A { get; set; } } }");
+
+		Assert.IsEmpty(errors, string.Join(Environment.NewLine, errors));
+	}
+
+	[TestMethod]
+	public void GenericTargetShouldReportDiagnosticAndGenerateNothing()
+	{
+		const string source = @"
+using BB84.SourceGenerators.Attributes;
+
+namespace TestNamespace { [GenerateToString] public partial class Pair<T> { public T? Left { get; set; } } }";
+		CSharpCompilation compilation = CSharpCompilation.Create(
+			assemblyName: "ToStringDriverTestAssembly",
+			syntaxTrees: [CSharpSyntaxTree.ParseText(source)],
+			references: References,
+			options: new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary));
+
+		GeneratorDriver driver = CSharpGeneratorDriver.Create(new AttributeSourceGenerator(), new ToStringGenerator());
+		GeneratorRunResult result = driver.RunGenerators(compilation).GetRunResult().Results.Single(r => r.Generator.GetGeneratorType() == typeof(ToStringGenerator));
+
+		Diagnostic diagnostic = result.Diagnostics.Single();
+		Assert.AreEqual("BB84SG0043", diagnostic.Id);
+		Assert.AreEqual("The [GenerateToString] attribute cannot be used on or in generic type 'Pair<T>'", diagnostic.GetMessage(System.Globalization.CultureInfo.InvariantCulture));
+		Assert.IsEmpty(result.GeneratedSources);
+	}
+
 	private static ImmutableArray<Diagnostic> CompileGenerated(string members)
 	{
 		string source = $@"

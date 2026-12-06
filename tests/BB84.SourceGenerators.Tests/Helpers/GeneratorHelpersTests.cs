@@ -102,11 +102,43 @@ public class Outer
 }";
 		CSharpCompilation compilation = Compile(source);
 
-		List<(string Accessibility, string Name)> outer = GeneratorHelpers.GetOuterClasses(FindClass(compilation, "Inner").Syntax);
+		List<OuterTypeInfo> outer = GeneratorHelpers.GetOuterClasses(FindClass(compilation, "Inner").Syntax);
 
 		Assert.HasCount(2, outer);
-		Assert.AreEqual(("public", "Outer"), outer[0]);
-		Assert.AreEqual(("internal", "Middle"), outer[1]);
+		Assert.AreEqual(new OuterTypeInfo("Outer", "public partial class Outer"), outer[0]);
+		Assert.AreEqual(new OuterTypeInfo("Middle", "internal partial class Middle"), outer[1]);
+	}
+
+	[TestMethod]
+	public void GetOuterClassesShouldRepeatModifiersTypeKeywordAndTypeParameters()
+	{
+		const string source = @"
+public static partial class Root
+{
+	public readonly partial record struct Pair<TLeft, TRight>
+	{
+		internal partial interface IVariant<in TIn, out TOut>
+		{
+			partial struct Holder
+			{
+				private partial record Inner { }
+			}
+		}
+	}
+}";
+		CSharpCompilation compilation = Compile(source);
+		TypeDeclarationSyntax inner = compilation.SyntaxTrees[0].GetRoot().DescendantNodes().OfType<RecordDeclarationSyntax>().Single(r => r.Identifier.Text == "Inner");
+
+		List<OuterTypeInfo> outer = GeneratorHelpers.GetOuterClasses(inner);
+
+		OuterTypeInfo[] expected =
+		[
+			new("Root", "public static partial class Root"),
+			new("Pair`2", "public readonly partial record struct Pair<TLeft, TRight>"),
+			new("IVariant`2", "internal partial interface IVariant<in TIn, out TOut>"),
+			new("Holder", "partial struct Holder"),
+		];
+		Assert.AreSequenceEqual(expected, outer);
 	}
 
 	[TestMethod]
@@ -160,7 +192,7 @@ namespace My.Space
 		TypeTargetInfo second = TypeTargetInfo.Create(syntax, symbol);
 
 		Assert.HasCount(1, first.OuterClasses);
-		Assert.AreEqual(("public", "Outer"), first.OuterClasses[0]);
+		Assert.AreEqual(new OuterTypeInfo("Outer", "public partial class Outer"), first.OuterClasses[0]);
 		Assert.AreEqual(first, second);
 		Assert.AreEqual(first.GetHashCode(), second.GetHashCode());
 	}
@@ -259,7 +291,7 @@ namespace My.Space
 	[TestMethod]
 	public void BuildHintNameShouldPrefixNamespaceAndOuterClasses()
 	{
-		(string, string)[] outerClasses = [("public", "Outer"), ("internal", "Inner")];
+		OuterTypeInfo[] outerClasses = [new("Outer", "public partial class Outer"), new("Inner", "internal partial class Inner")];
 
 		Assert.AreEqual("App.Models.Point.g.cs", GeneratorHelpers.BuildHintName("App.Models", "Point"));
 		Assert.AreEqual("App.Models.Outer.Inner.Point.Equality.g.cs", GeneratorHelpers.BuildHintName("App.Models", outerClasses, "Point", "Equality"));

@@ -13,7 +13,7 @@ using System.Collections.Generic;
 
 namespace TestNamespace
 {
-  internal partial class Outer
+  internal static partial class Outer
   {
     internal partial class Info
     {
