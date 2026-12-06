@@ -151,6 +151,13 @@ public sealed class EqualityGenerator : IIncrementalGenerator
 			sb.AppendLine("return true;");
 			sb.Outdent();
 			sb.AppendLine();
+
+			// Instances of different runtime types are never equal, which keeps Equals symmetric across derived classes.
+			sb.AppendLine("if (other.GetType() != GetType())");
+			sb.Indent();
+			sb.AppendLine("return false;");
+			sb.Outdent();
+			sb.AppendLine();
 		}
 
 		if (properties.Length > 0)
