@@ -430,6 +430,52 @@ namespace TestNamespace
 		Assert.DoesNotContain(s => s.Contains("MissingCommand.RaiseCanExecuteChanged"), generatedSources);
 	}
 
+	[TestMethod]
+	public void ShouldReportDiagnosticForMethodOfGenericType()
+	{
+		string source = @"
+using BB84.SourceGenerators.Attributes;
+
+namespace TestNamespace
+{
+	public partial class ViewModel<T>
+	{
+		[ActionCommand]
+		private void Run() { }
+	}
+}";
+
+		(ImmutableArray<Diagnostic> diagnostics, string[] generatedSources) = RunGenerator(source);
+
+		Assert.AreEqual(DiagnosticSeverity.Error, diagnostics.Single(d => d.Id == "BB84SG0043").Severity);
+		Assert.DoesNotContain(s => s.Contains("RunCommand"), generatedSources);
+	}
+
+	[TestMethod]
+	public void ShouldCompileForTypeNestedInGenericStruct()
+	{
+		string source = @"
+using BB84.SourceGenerators.Attributes;
+
+namespace TestNamespace
+{
+	public partial struct Outer<T>
+	{
+		public partial class ViewModel
+		{
+			[ActionCommand]
+			private void Run() { }
+		}
+	}
+}";
+
+		(ImmutableArray<Diagnostic> diagnostics, string[] generatedSources, ImmutableArray<Diagnostic> compilationErrors) = RunGeneratorWithCompilation(source);
+
+		Assert.IsEmpty(diagnostics);
+		Assert.IsEmpty(compilationErrors, string.Join(Environment.NewLine, compilationErrors));
+		Assert.Contains(s => s.Contains("public partial struct Outer<T>"), generatedSources);
+	}
+
 	private static (ImmutableArray<Diagnostic> Diagnostics, string[] GeneratedSources) RunGenerator(string source)
 	{
 		(ImmutableArray<Diagnostic> diagnostics, string[] generatedSources, _) = RunGeneratorWithCompilation(source);

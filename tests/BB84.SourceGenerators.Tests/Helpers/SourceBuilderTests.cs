@@ -4,6 +4,7 @@
 // This source code is licensed under the MIT license found in the
 // LICENSE file in the root directory of this source tree.
 using BB84.SourceGenerators.Helpers;
+using BB84.SourceGenerators.Models;
 
 namespace BB84.SourceGenerators.Tests.Helpers;
 
@@ -200,9 +201,9 @@ public sealed class SourceBuilderTests
 	public void BeginAndEndTypeFileEmitHeaderNamespaceAndOuterClasses()
 	{
 		SourceBuilder sb = new();
-		_ = sb.BeginTypeFile("Tool", "My.Space", [("public", "Outer")], ["System"]);
+		_ = sb.BeginTypeFile("Tool", "My.Space", [new OuterTypeInfo("Outer", "public partial class Outer")], ["System"]);
 		_ = sb.AppendLine("// body");
-		_ = sb.EndTypeFile([("public", "Outer")]);
+		_ = sb.EndTypeFile([new OuterTypeInfo("Outer", "public partial class Outer")]);
 
 		string result = sb.ToString();
 
@@ -213,16 +214,17 @@ public sealed class SourceBuilderTests
 	}
 
 	[TestMethod]
-	public void OpenOuterClassesWithStaticFlagEmitsStaticModifier()
+	public void OpenOuterClassesEmitsDeclarations()
 	{
+		OuterTypeInfo[] outerClasses = [new("Outer", "public static partial class Outer"), new("Inner`1", "internal partial struct Inner<T>")];
 		SourceBuilder sb = new();
-		_ = sb.OpenOuterClasses([("public", "Outer", true), ("internal", "Inner", false)]);
-		_ = sb.CloseOuterClasses([("public", "Outer", true), ("internal", "Inner", false)]);
+		_ = sb.OpenOuterClasses(outerClasses);
+		_ = sb.CloseOuterClasses(outerClasses);
 
 		string result = sb.ToString();
 
 		Assert.Contains("public static partial class Outer", result);
-		Assert.Contains("internal partial class Inner", result);
+		Assert.Contains("internal partial struct Inner<T>", result);
 		Assert.AreEqual(0, sb.IndentLevel);
 	}
 

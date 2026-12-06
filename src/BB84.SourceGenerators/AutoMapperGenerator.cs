@@ -101,7 +101,7 @@ public sealed class AutoMapperGenerator : IIncrementalGenerator
 			GeneratorHelpers.GetAccessibility(containingClassSyntax),
 			containingType.Name,
 			containingTypeIsStatic,
-			GetOuterClassesWithStatic(containingClassSyntax).ToEquatableArray(),
+			GeneratorHelpers.GetOuterClasses(containingClassSyntax).ToEquatableArray(),
 			methodAccessibility,
 			methodSymbol.IsStatic,
 			methodSymbol.Name,
@@ -114,21 +114,6 @@ public sealed class AutoMapperGenerator : IIncrementalGenerator
 			);
 
 		return new GeneratorResult<AutoMapperRequest>(request, diagnostics);
-	}
-
-	private static List<(string Accessibility, string Name, bool IsStatic)> GetOuterClassesWithStatic(ClassDeclarationSyntax classDeclaration)
-	{
-		List<(string Accessibility, string Name, bool IsStatic)> outerClasses = [];
-		SyntaxNode? parent = classDeclaration.Parent;
-
-		while (parent is ClassDeclarationSyntax outerClass)
-		{
-			outerClasses.Add((GeneratorHelpers.GetAccessibility(outerClass), outerClass.Identifier.Text, outerClass.Modifiers.Any(SyntaxKind.StaticKeyword)));
-			parent = outerClass.Parent;
-		}
-
-		outerClasses.Reverse();
-		return outerClasses;
 	}
 
 	private static Dictionary<string, string> GetCustomPropertyMappings(IMethodSymbol methodSymbol)

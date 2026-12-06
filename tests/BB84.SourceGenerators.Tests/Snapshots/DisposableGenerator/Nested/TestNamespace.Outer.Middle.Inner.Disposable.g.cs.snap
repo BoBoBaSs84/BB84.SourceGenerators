@@ -14,7 +14,7 @@ namespace TestNamespace
 {
   public partial class Outer
   {
-    internal partial class Middle
+    internal static partial class Middle
     {
       internal partial class Inner : IDisposable
       {

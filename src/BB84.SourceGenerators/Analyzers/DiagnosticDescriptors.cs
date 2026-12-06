@@ -394,6 +394,15 @@ internal static class DiagnosticDescriptors
 		messageFormat: "Type '{0}' using [GenerateToString] with OptIn = true, so excludeProperties will be ignored");
 
 	/// <summary>
+	/// Represents a diagnostic error indicating that a generator attribute has been applied to a generic type,
+	/// or to a member of one. The generated partial declarations do not repeat the type parameters.
+	/// </summary>
+	internal static readonly DiagnosticDescriptor GenericTypeNotSupportedDiagnostic = Error(
+		id: "BB84SG0043",
+		title: "Generic types are not supported",
+		messageFormat: "The [{0}] attribute cannot be used on or in generic type '{1}'");
+
+	/// <summary>
 	/// Creates an enabled-by-default error descriptor in the <see cref="Category"/> category.
 	/// </summary>
 	/// <param name="id">The diagnostic identifier.</param>

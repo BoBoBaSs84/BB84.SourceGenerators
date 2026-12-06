@@ -25,6 +25,14 @@
 | [ToString Generator](to-string.md)                              | Compile-time `ToString()` override generation                                                                               |
 | [Validator Generator](validator.md)                             | Compile-time data annotation validation                                                                                     |
 
+## Nested and Generic Types
+
+Attributed types may be nested in classes, structs, records, record structs and interfaces, including generic ones: the generated partial declarations repeat the modifiers, type keyword and type parameters of every containing type. The attributed type itself (or, for method attributes such as `[ActionCommand]` and `[GenerateAutoMapper]`, the type that declares the method) must not be generic.
+
+| ID           | Severity | Description                                                             |
+| ------------ | -------- | ----------------------------------------------------------------------- |
+| `BB84SG0043` | Error    | A generator attribute is used on, or in, a generic type (any generator) |
+
 ## Contributors
 
 - [Developer Reference](developer-reference.md) - internal helpers used by the generators
