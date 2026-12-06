@@ -500,7 +500,7 @@ public sealed class IniFileGenerator : IIncrementalGenerator
 		if (value.IsCollection && value.CollectionElementTypeName is not null)
 		{
 			string elementParse = GetElementParseExpression(value.CollectionElementTypeName, "e.Trim()");
-			string selectExpr = $"{variableName}.Split(',').Select(e => {elementParse})";
+			string selectExpr = $"{variableName}.Split(new[] {{ ',' }}, StringSplitOptions.RemoveEmptyEntries).Select(e => {elementParse})";
 			return value.IsArray
 				? $"{selectExpr}.ToArray()"
 				: $"{selectExpr}.ToList()";
@@ -508,7 +508,7 @@ public sealed class IniFileGenerator : IIncrementalGenerator
 
 		return value.IsEnum && value.EnumFullName is not null
 			? value.IsFlagsEnum
-				? $"({value.EnumFullName}){variableName}.Split(' ').Select(flag => ({value.EnumFullName})Enum.Parse(typeof({value.EnumFullName}), flag)).Aggregate(0, (current, flag) => current | (int)flag)"
+				? $"({value.EnumFullName}){variableName}.Split(new[] {{ ' ' }}, StringSplitOptions.RemoveEmptyEntries).Select(flag => ({value.EnumFullName})Enum.Parse(typeof({value.EnumFullName}), flag)).Aggregate(0, (current, flag) => current | (int)flag)"
 				: $"({value.EnumFullName})Enum.Parse(typeof({value.EnumFullName}), {variableName})"
 			: GetElementParseExpression(value.TypeName, variableName);
 	}
