@@ -8,18 +8,17 @@
 // </auto-generated>
 //------------------------------------------------------------------------------
 #nullable enable
-using System;
 
 namespace TestNamespace
 {
   public partial class MyService
   {
-    private static readonly Lazy<MyService> _lazyInstance = new Lazy<MyService>(() => new MyService());
+    private static readonly global::System.Lazy<MyService> _lazyInstance = new global::System.Lazy<MyService>(() => new MyService());
 
     /// <summary>
-    /// Gets the singleton instance of <see cref="MyService"/> as <see cref="IMyService"/>.
+    /// Gets the singleton instance of <see cref="MyService"/> as <see cref="global::TestNamespace.IMyService"/>.
     /// </summary>
-    public static IMyService Instance => _lazyInstance.Value;
+    public static global::TestNamespace.IMyService Instance => _lazyInstance.Value;
 
     private MyService() { }
   }

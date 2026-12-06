@@ -5,6 +5,7 @@
 // LICENSE file in the root directory of this source tree.
 using BB84.SourceGenerators.Analyzers;
 using BB84.SourceGenerators.Attributes;
+using BB84.SourceGenerators.Extensions;
 using BB84.SourceGenerators.Helpers;
 using BB84.SourceGenerators.Models;
 using BB84.SourceGenerators.Requests;
@@ -41,9 +42,11 @@ public sealed class SingletonGenerator : IIncrementalGenerator
 			return GeneratorResult<SingletonRequest>.FromDiagnostics(type.CreateDiagnostic(DiagnosticDescriptors.SingletonRequiresParameterlessInitializationDiagnostic, type.Name, requiredMember.Name));
 
 		bool useLazy = GetUseLazy(classSymbol);
-		string instanceTypeName = GetFirstInterfaceName(classSymbol) ?? type.Name;
+		INamedTypeSymbol? instanceInterface = classSymbol.Interfaces.FirstOrDefault();
+		string instanceTypeName = instanceInterface?.ToPropertyTypeDisplayString() ?? type.Name;
+		string? instanceTypeCref = instanceInterface is null ? null : GetCrefTypeName(instanceInterface);
 
-		return GeneratorResult<SingletonRequest>.FromRequest(new SingletonRequest(type, useLazy, instanceTypeName));
+		return GeneratorResult<SingletonRequest>.FromRequest(new SingletonRequest(type, useLazy, instanceTypeName, instanceTypeCref));
 	}
 
 	private static void Execute(SourceProductionContext context, SingletonRequest request)
@@ -51,29 +54,29 @@ public sealed class SingletonGenerator : IIncrementalGenerator
 		TypeTargetInfo type = request.Type;
 		SourceBuilder sb = new();
 
-		sb.BeginTypeFile(GeneratorNames.SingletonGeneratorFullName, type.NamespaceName, type.OuterClasses, request.UseLazy ? [NamespaceNames.System] : []);
+		sb.BeginTypeFile(GeneratorNames.SingletonGeneratorFullName, type.NamespaceName, type.OuterClasses, []);
 
-		AppendPartialClass(sb, type.Name, type.Accessibility, request.UseLazy, request.InstanceTypeName);
+		AppendPartialClass(sb, type.Name, type.Accessibility, request.UseLazy, request.InstanceTypeName, request.InstanceTypeCref);
 
 		sb.EndTypeFile(type.OuterClasses);
 
 		GeneratorHelpers.AddTypeSource(context, type.NamespaceName, type.OuterClasses, type.Name, "Singleton", sb);
 	}
 
-	private static void AppendPartialClass(SourceBuilder sb, string className, string accessibility, bool useLazy, string instanceTypeName)
+	private static void AppendPartialClass(SourceBuilder sb, string className, string accessibility, bool useLazy, string instanceTypeName, string? instanceTypeCref)
 	{
 		sb.OpenClass(accessibility, className);
 
 		if (useLazy)
 		{
-			sb.AppendLine($"private static readonly Lazy<{className}> _lazyInstance = new Lazy<{className}>(() => new {className}());");
+			sb.AppendLine($"private static readonly global::System.Lazy<{className}> _lazyInstance = new global::System.Lazy<{className}>(() => new {className}());");
 			sb.AppendLine();
-			AppendInstanceSummary(sb, className, instanceTypeName);
+			AppendInstanceSummary(sb, className, instanceTypeCref);
 			sb.AppendLine($"public static {instanceTypeName} Instance => _lazyInstance.Value;");
 		}
 		else
 		{
-			AppendInstanceSummary(sb, className, instanceTypeName);
+			AppendInstanceSummary(sb, className, instanceTypeCref);
 			sb.AppendLine($"public static {instanceTypeName} Instance {{ get; }} = new {className}();");
 		}
 
@@ -82,9 +85,9 @@ public sealed class SingletonGenerator : IIncrementalGenerator
 		sb.CloseClass();
 	}
 
-	private static void AppendInstanceSummary(SourceBuilder sb, string className, string instanceTypeName)
-		=> sb.AppendSummary(instanceTypeName != className
-			? $"Gets the singleton instance of <see cref=\"{className}\"/> as <see cref=\"{instanceTypeName}\"/>."
+	private static void AppendInstanceSummary(SourceBuilder sb, string className, string? instanceTypeCref)
+		=> sb.AppendSummary(instanceTypeCref is not null
+			? $"Gets the singleton instance of <see cref=\"{className}\"/> as <see cref=\"{instanceTypeCref}\"/>."
 			: $"Gets the singleton instance of <see cref=\"{className}\"/>.");
 
 	private static bool IsRequiredMember(ISymbol member)
@@ -92,7 +95,10 @@ public sealed class SingletonGenerator : IIncrementalGenerator
 
 	private static bool GetUseLazy(INamedTypeSymbol namedTypeSymbol)
 		=> AttributeHelpers.GetConstructorArgument(namedTypeSymbol, AttributeNames.MetadataName, 0, true);
-	
-	private static string? GetFirstInterfaceName(INamedTypeSymbol classSymbol)
-		=> classSymbol.Interfaces.FirstOrDefault()?.Name;
+
+	// cref cannot name a constructed generic (IClock{int}), so reference the definition (IClock{T}).
+	private static string GetCrefTypeName(INamedTypeSymbol interfaceSymbol)
+		=> interfaceSymbol.OriginalDefinition.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat)
+			.Replace('<', '{')
+			.Replace('>', '}');
 }

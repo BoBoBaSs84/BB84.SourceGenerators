@@ -14,8 +14,10 @@ namespace BB84.SourceGenerators.Requests;
 /// <param name="Type">The class to extend.</param>
 /// <param name="UseLazy">Indicates whether the instance is created lazily.</param>
 /// <param name="InstanceTypeName">The type of the <c>Instance</c> property.</param>
+/// <param name="InstanceTypeCref">The cref of the implemented interface, or <see langword="null"/> when the class implements none.</param>
 internal sealed record SingletonRequest(
 	TypeTargetInfo Type,
 	bool UseLazy,
-	string InstanceTypeName
+	string InstanceTypeName,
+	string? InstanceTypeCref
 	);

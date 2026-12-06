@@ -8,13 +8,12 @@
 // </auto-generated>
 //------------------------------------------------------------------------------
 #nullable enable
-using System;
 
 namespace TestNamespace
 {
   public partial class MySingleton
   {
-    private static readonly Lazy<MySingleton> _lazyInstance = new Lazy<MySingleton>(() => new MySingleton());
+    private static readonly global::System.Lazy<MySingleton> _lazyInstance = new global::System.Lazy<MySingleton>(() => new MySingleton());
 
     /// <summary>
     /// Gets the singleton instance of <see cref="MySingleton"/>.
