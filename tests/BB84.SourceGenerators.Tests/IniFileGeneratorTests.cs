@@ -594,6 +594,46 @@ public sealed class IniFileGeneratorTests
 	}
 
 	[TestMethod]
+	public void WriteThenReadShouldRoundTripZeroFlagsEnumValue()
+	{
+		TestIniFileWithFlagsEnum original = new()
+		{
+			App = new TestFlagsAppSection { Perms = TestPermissions.None }
+		};
+
+		string serialized = TestIniFileWithFlagsEnum.Write(original);
+		TestIniFileWithFlagsEnum deserialized = TestIniFileWithFlagsEnum.Read(serialized);
+
+		Assert.IsNotNull(deserialized.App);
+		Assert.AreEqual(TestPermissions.None, deserialized.App.Perms);
+	}
+
+	[TestMethod]
+	public void WriteThenReadShouldRoundTripEmptyCollections()
+	{
+		TestIniFileCollections originalCollections = new()
+		{
+			Collections = new TestCollectionsSection { Tags = [], Scores = [] }
+		};
+		TestIniFileArrays originalArrays = new()
+		{
+			Arrays = new TestArraysSection { Values = [] }
+		};
+
+		TestIniFileCollections collections = TestIniFileCollections.Read(TestIniFileCollections.Write(originalCollections));
+		TestIniFileArrays arrays = TestIniFileArrays.Read(TestIniFileArrays.Write(originalArrays));
+
+		Assert.IsNotNull(collections.Collections);
+		Assert.IsNotNull(collections.Collections.Tags);
+		Assert.IsNotNull(collections.Collections.Scores);
+		Assert.IsEmpty(collections.Collections.Tags);
+		Assert.IsEmpty(collections.Collections.Scores);
+		Assert.IsNotNull(arrays.Arrays);
+		Assert.IsNotNull(arrays.Arrays.Values);
+		Assert.IsEmpty(arrays.Arrays.Values);
+	}
+
+	[TestMethod]
 	public void WriteShouldIncludeCommentsWhenSerializeCommentsIsTrue()
 	{
 		TestIniFileWithComments instance = new()

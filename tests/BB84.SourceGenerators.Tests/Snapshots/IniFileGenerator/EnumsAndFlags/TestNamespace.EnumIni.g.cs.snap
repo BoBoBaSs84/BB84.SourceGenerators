@@ -58,7 +58,7 @@ namespace TestNamespace
           if (string.Equals(key, "Level", StringComparison.OrdinalIgnoreCase))
             result.App.Level = (TestNamespace.LogLevel)Enum.Parse(typeof(TestNamespace.LogLevel), value);
           else if (string.Equals(key, "Perms", StringComparison.OrdinalIgnoreCase))
-            result.App.Perms = (TestNamespace.Permissions)value.Split(' ').Select(flag => (TestNamespace.Permissions)Enum.Parse(typeof(TestNamespace.Permissions), flag)).Aggregate(0, (current, flag) => current | (int)flag);
+            result.App.Perms = (TestNamespace.Permissions)value.Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries).Select(flag => (TestNamespace.Permissions)Enum.Parse(typeof(TestNamespace.Permissions), flag)).Aggregate(0, (current, flag) => current | (int)flag);
         }
 
       }
