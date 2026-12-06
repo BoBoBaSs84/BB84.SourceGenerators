@@ -164,7 +164,7 @@ public sealed class ActionCommandGenerator : IIncrementalGenerator
 		ActionCommandRequest request = new(
 			new ActionCommandContainingType(
 				typeSyntax.GetNamespace(),
-				GeneratorHelpers.GetAccessibility(typeSyntax),
+				GeneratorHelpers.GetAccessibilityKeyword(containingType.DeclaredAccessibility),
 				containingType.Name,
 				typeSyntax is RecordDeclarationSyntax,
 				GeneratorHelpers.GetOuterClasses(typeSyntax).ToEquatableArray()),

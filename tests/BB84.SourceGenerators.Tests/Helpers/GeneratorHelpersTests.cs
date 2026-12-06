@@ -76,20 +76,6 @@ public sealed class GeneratorHelpersTests
 	#region Accessibility / nesting / namespace
 
 	[TestMethod]
-	public void GetAccessibilityShouldReadDeclaredModifierAndDefaultToInternal()
-	{
-		const string source = @"
-public class PublicType { }
-internal class InternalType { }
-class BareType { }";
-		CSharpCompilation compilation = Compile(source);
-
-		Assert.AreEqual("public", GeneratorHelpers.GetAccessibility(FindClass(compilation, "PublicType").Syntax));
-		Assert.AreEqual("internal", GeneratorHelpers.GetAccessibility(FindClass(compilation, "InternalType").Syntax));
-		Assert.AreEqual("internal", GeneratorHelpers.GetAccessibility(FindClass(compilation, "BareType").Syntax));
-	}
-
-	[TestMethod]
 	public void GetOuterClassesShouldReturnNestingChainFromOutermostToInnermost()
 	{
 		const string source = @"

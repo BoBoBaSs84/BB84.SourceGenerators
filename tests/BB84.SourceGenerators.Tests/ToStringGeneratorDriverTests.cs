@@ -276,6 +276,22 @@ public sealed class ToStringGeneratorDriverTests
 	}
 
 	[TestMethod]
+	[DataRow("protected internal")]
+	[DataRow("private protected")]
+	[DataRow("private")]
+	public void NestedTypeShouldKeepDeclaredAccessibility(string accessibility)
+	{
+		string src = Generate($@"
+	public partial class Outer
+	{{
+		[GenerateToString]
+		{accessibility} partial class Inner {{ public int Id {{ get; set; }} }}
+	}}", "partial class Inner");
+
+		Assert.Contains($"{accessibility} partial class Inner", src);
+	}
+
+	[TestMethod]
 	[DataRow("[GenerateToString] public partial class KeywordModel { public List<int> Class { get; set; } }")]
 	[DataRow("[GenerateToString] public partial class LocalModel { public List<int> Sb { get; set; } }")]
 	[DataRow("[GenerateToString] public partial class CaseModel { public List<int> Items { get; set; } public List<int> ITEMS { get; set; } }")]

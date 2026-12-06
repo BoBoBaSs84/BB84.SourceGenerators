@@ -36,7 +36,7 @@ internal sealed record TypeTargetInfo(
 		=> new(
 			typeSymbol.Name,
 			typeDeclaration.GetNamespace(),
-			GeneratorHelpers.GetAccessibility(typeDeclaration),
+			GeneratorHelpers.GetAccessibilityKeyword(typeSymbol.DeclaredAccessibility),
 			GeneratorHelpers.GetOuterClasses(typeDeclaration).ToEquatableArray(),
 			LocationInfo.From(typeDeclaration.Identifier));
 
