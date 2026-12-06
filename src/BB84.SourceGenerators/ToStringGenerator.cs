@@ -268,18 +268,20 @@ public sealed class ToStringGenerator : IIncrementalGenerator
 			return $"{prop.Name}{nullConditional}.ToString(format, formatProvider)";
 		}
 
+		string? formatString = prop.FormatString is not null ? GeneratorHelpers.EscapeString(prop.FormatString) : null;
+
 		if (nullPlaceholder is not null && prop.IsNullable)
 		{
 			string escaped = GeneratorHelpers.EscapeString(nullPlaceholder);
-			return prop.FormatString is not null
-				? $"({prop.Name}?.ToString(\"{prop.FormatString}\") ?? \"{escaped}\")"
+			return formatString is not null
+				? $"({prop.Name}?.ToString(\"{formatString}\") ?? \"{escaped}\")"
 				: $"({prop.Name}?.ToString() ?? \"{escaped}\")";
 		}
 
-		return prop.FormatString is not null
+		return formatString is not null
 			? prop.IsNullable
-				? $"{prop.Name}?.ToString(\"{prop.FormatString}\")"
-				: $"{prop.Name}.ToString(\"{prop.FormatString}\")"
+				? $"{prop.Name}?.ToString(\"{formatString}\")"
+				: $"{prop.Name}.ToString(\"{formatString}\")"
 			: prop.Name;
 	}
 

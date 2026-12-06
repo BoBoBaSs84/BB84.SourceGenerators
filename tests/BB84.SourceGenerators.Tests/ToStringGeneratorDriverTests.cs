@@ -96,6 +96,16 @@ public sealed class ToStringGeneratorDriverTests
 	}
 
 	[TestMethod]
+	public void FormatAttributeShouldEscapeFormatString()
+	{
+		string src = Generate(@"
+	[GenerateToString]
+	public partial class EscapedFormatModel { [ToStringFormat(@""hh\:mm"")] public System.TimeSpan Duration { get; set; } }", "partial class EscapedFormatModel");
+
+		Assert.Contains("Duration.ToString(\"hh\\\\:mm\")", src);
+	}
+
+	[TestMethod]
 	public void OrderAttributeShouldReorderProperties()
 	{
 		string src = Generate(@"
