@@ -27,6 +27,9 @@ namespace TestNamespace
       if (ReferenceEquals(this, other))
         return true;
 
+      if (other.GetType() != GetType())
+        return false;
+
       return CollectionEquals(Tags, other.Tags)
         && CollectionEquals(Codes, other.Codes)
         && DictionaryEquals(Scores, other.Scores)

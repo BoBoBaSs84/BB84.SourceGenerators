@@ -29,6 +29,9 @@ namespace TestNamespace
         if (ReferenceEquals(this, other))
           return true;
 
+        if (other.GetType() != GetType())
+          return false;
+
         return Equals(Name, other.Name)
           && Equals(Count, other.Count);
       }

@@ -188,6 +188,19 @@ public sealed class EqualityGeneratorTests
 	}
 
 	[TestMethod]
+	public void EqualsShouldBeSymmetricAndFalseForDerivedInstances()
+	{
+		EqualityTestModel baseModel = new() { Id = 1, Name = "John" };
+		EqualityDerivedTestModel derived = new() { Id = 1, Name = "John" };
+
+		Assert.IsFalse(baseModel.Equals(derived));
+		Assert.IsFalse(derived.Equals(baseModel));
+		Assert.IsFalse(baseModel.Equals((object)derived));
+		Assert.IsFalse(baseModel == derived);
+		Assert.IsTrue(derived.Equals(new EqualityDerivedTestModel() { Id = 1, Name = "John" }));
+	}
+
+	[TestMethod]
 	public void EqualsShouldCompareCollectionContentsNotReferences()
 	{
 		EqualityCollectionModel a = new()
@@ -345,6 +358,11 @@ public partial class EqualityTestModel
 	public string? Name { get; set; }
 	public double Price { get; set; }
 	public bool IsActive { get; set; }
+}
+
+public class EqualityDerivedTestModel : EqualityTestModel
+{
+	public string? Extra { get; set; }
 }
 
 [GenerateEquality(nameof(Secret))]
