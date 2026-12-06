@@ -30,7 +30,7 @@ namespace TestNamespace
       if (other.GetType() != GetType())
         return false;
 
-      return Equals(Name, other.Name);
+      return System.Collections.Generic.EqualityComparer<string>.Default.Equals(Name, other.Name);
     }
 
     /// <inheritdoc/>

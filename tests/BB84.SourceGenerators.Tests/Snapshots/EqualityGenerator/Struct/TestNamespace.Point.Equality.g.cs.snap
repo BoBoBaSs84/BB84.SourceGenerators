@@ -21,8 +21,8 @@ namespace TestNamespace
     /// <inheritdoc/>
     public bool Equals(Point other)
     {
-      return Equals(X, other.X)
-        && Equals(Label, other.Label)
+      return System.Collections.Generic.EqualityComparer<int>.Default.Equals(X, other.X)
+        && System.Collections.Generic.EqualityComparer<string>.Default.Equals(Label, other.Label)
         && CollectionEquals(Values, other.Values);
     }
 

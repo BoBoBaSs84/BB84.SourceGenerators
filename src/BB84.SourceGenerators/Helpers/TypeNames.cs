@@ -27,6 +27,7 @@ internal static class TypeNames
 	internal const string DictionaryDefinition = Dictionary + "<TKey, TValue>";
 	internal const string Enumerable = NamespaceNames.SystemLinq + ".Enumerable";
 	internal const string Exception = NamespaceNames.System + ".Exception";
+	internal const string EqualityComparer = NamespaceNames.SystemCollectionsGeneric + ".EqualityComparer";
 	internal const string ExcludeFromCodeCoverage = NamespaceNames.SystemDiagnosticsCodeAnalysis + "." + ExcludeFromCodeCoverageShortName;
 	internal const string ExcludeFromCodeCoverageShortName = "ExcludeFromCodeCoverage";
 	internal const string FlagsAttribute = NamespaceNames.System + "." + FlagsAttributeShortName;

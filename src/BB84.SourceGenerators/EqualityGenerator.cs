@@ -237,7 +237,8 @@ public sealed class EqualityGenerator : IIncrementalGenerator
 		EqualityStrategy.Dictionary => $"DictionaryEquals({property.Name}, other.{property.Name})",
 		EqualityStrategy.Sequence => $"CollectionEquals({property.Name}, other.{property.Name})",
 		EqualityStrategy.NullableImmutableArray => $"CollectionEquals({NullableImmutableArrayAsSequence(property, string.Empty)}, {NullableImmutableArrayAsSequence(property, "other.")})",
-		_ => $"Equals({property.Name}, other.{property.Name})"
+		// EqualityComparer<T>.Default avoids boxing value types, unlike object.Equals(object, object).
+		_ => $"{TypeNames.EqualityComparer}<{property.TypeName}>.Default.Equals({property.Name}, other.{property.Name})"
 	};
 
 	private static string BuildHashCodeExpression(PropertyDescriptor property) => GetStrategy(property) switch
@@ -339,7 +340,7 @@ public sealed class EqualityGenerator : IIncrementalGenerator
 	/// </summary>
 	private enum EqualityStrategy
 	{
-		/// <summary>Compared with <c>Equals(left, right)</c>.</summary>
+		/// <summary>Compared with <c>EqualityComparer&lt;T&gt;.Default.Equals(left, right)</c>.</summary>
 		Direct,
 		/// <summary>Compared element-wise as a sequence.</summary>
 		Sequence,
