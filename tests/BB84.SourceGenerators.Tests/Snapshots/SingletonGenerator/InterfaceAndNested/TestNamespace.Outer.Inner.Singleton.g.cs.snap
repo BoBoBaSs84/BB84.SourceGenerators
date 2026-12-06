@@ -16,9 +16,9 @@ namespace TestNamespace
     internal partial class Inner
     {
       /// <summary>
-      /// Gets the singleton instance of <see cref="Inner"/> as <see cref="IMyService"/>.
+      /// Gets the singleton instance of <see cref="Inner"/> as <see cref="global::TestNamespace.IMyService"/>.
       /// </summary>
-      public static IMyService Instance { get; } = new Inner();
+      public static global::TestNamespace.IMyService Instance { get; } = new Inner();
 
       private Inner() { }
     }

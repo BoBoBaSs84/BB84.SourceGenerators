@@ -45,7 +45,7 @@ namespace TestNamespace
 		Assert.IsEmpty(diagnostics.Where(d => d.Severity == DiagnosticSeverity.Error));
 		Assert.IsNotEmpty(generatedSources);
 		string generated = generatedSources.First(s => s.Contains("partial class MySingleton"));
-		Assert.Contains("Lazy<MySingleton>", generated);
+		Assert.Contains("global::System.Lazy<MySingleton>", generated);
 		Assert.Contains("Instance", generated);
 		Assert.Contains("private MySingleton()", generated);
 	}
@@ -95,7 +95,54 @@ namespace TestNamespace
 		Assert.IsEmpty(diagnostics.Where(d => d.Severity == DiagnosticSeverity.Error));
 		Assert.IsNotEmpty(generatedSources);
 		string generated = generatedSources.First(s => s.Contains("partial class MyService"));
-		Assert.Contains("IMyService Instance", generated);
+		Assert.Contains("public static global::TestNamespace.IMyService Instance", generated);
+		Assert.Contains("as <see cref=\"global::TestNamespace.IMyService\"/>", generated);
+	}
+
+	[TestMethod]
+	public void ShouldFullyQualifyGenericInterfaceFromOtherNamespace()
+	{
+		string source = @"
+using BB84.SourceGenerators.Attributes;
+
+namespace Contracts
+{
+	internal interface IClock<T> { }
+}
+
+namespace TestNamespace
+{
+	[GenerateSingleton]
+	internal partial class Clock : Contracts.IClock<int>
+	{
+	}
+}";
+
+		(ImmutableArray<Diagnostic> diagnostics, string[] generatedSources) = RunGenerator(source);
+
+		Assert.IsEmpty(diagnostics, string.Join(Environment.NewLine, diagnostics));
+		string generated = generatedSources.First(s => s.Contains("partial class Clock"));
+		Assert.Contains("public static global::Contracts.IClock<int> Instance", generated);
+		Assert.Contains("as <see cref=\"global::Contracts.IClock{T}\"/>", generated);
+	}
+
+	[TestMethod]
+	[DataRow(true)]
+	[DataRow(false)]
+	public void GeneratedSourceShouldCompileWithoutUsings(bool useLazy)
+	{
+		string source = $@"
+namespace TestNamespace
+{{
+	[global::BB84.SourceGenerators.Attributes.GenerateSingleton({(useLazy ? "true" : "false")})]
+	internal partial class Clock
+	{{
+	}}
+}}";
+
+		(ImmutableArray<Diagnostic> diagnostics, _) = RunGenerator(source);
+
+		Assert.IsEmpty(diagnostics, string.Join(Environment.NewLine, diagnostics));
 	}
 
 	[TestMethod]
@@ -120,18 +167,22 @@ namespace TestNamespace
 
 	private static (ImmutableArray<Diagnostic> Diagnostics, string[] GeneratedSources) RunGenerator(string source)
 	{
-		SyntaxTree syntaxTree = CSharpSyntaxTree.ParseText(source);
+		SyntaxTree syntaxTree = CSharpSyntaxTree.ParseText(source, new CSharpParseOptions(documentationMode: DocumentationMode.Diagnose));
 
 		CSharpCompilation compilation = CSharpCompilation.Create(
 			assemblyName: "SingletonDriverTestAssembly",
 			syntaxTrees: [syntaxTree],
 			references: References,
-			options: new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary));
+			options: new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary, nullableContextOptions: NullableContextOptions.Enable));
 
 		IIncrementalGenerator[] generators = [new AttributeSourceGenerator(), new SingletonGenerator()];
 
 		GeneratorDriver driver = CSharpGeneratorDriver.Create(generators);
-		driver = driver.RunGeneratorsAndUpdateCompilation(compilation, out _, out ImmutableArray<Diagnostic> diagnostics);
+		driver = driver.RunGeneratorsAndUpdateCompilation(compilation, out Compilation outputCompilation, out ImmutableArray<Diagnostic> generatorDiagnostics);
+		// Only the input and the generated singleton sources matter; the injected attribute sources need references
+		// (e.g. ExcludeFromCodeCoverageAttribute) that are not available on every test target.
+		ImmutableArray<Diagnostic> diagnostics = generatorDiagnostics.AddRange(outputCompilation.GetDiagnostics().Where(d => d.Severity >= DiagnosticSeverity.Warning
+			&& (d.Location.SourceTree == syntaxTree || d.Location.SourceTree?.FilePath.EndsWith(".Singleton.g.cs", StringComparison.Ordinal) == true)));
 
 		GeneratorDriverRunResult runResult = driver.GetRunResult();
 		string[] generatedSources = [.. runResult.GeneratedTrees.Select(t => t.GetText().ToString())];

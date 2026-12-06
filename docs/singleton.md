@@ -1,6 +1,6 @@
 # Singleton Generator
 
-Generates the singleton pattern for classes, providing a static `Instance` property and a private constructor. Supports thread-safe lazy initialization via `Lazy<T>` (default) or simple static field initialization. When the class implements an interface, the `Instance` property is typed as the interface.
+Generates the singleton pattern for classes, providing a static `Instance` property and a private constructor. Supports thread-safe lazy initialization via `Lazy<T>` (default) or simple static field initialization. When the class implements an interface, the `Instance` property is typed as the interface. Generated code fully qualifies every type (`global::`), so it compiles without implicit usings.
 
 [← Back to overview](../README.md) · [All generators](README.md)
 
@@ -55,7 +55,7 @@ internal partial class MyService : IMyService { }
 ```csharp
 public partial class MyService
 {
-    private static readonly Lazy<MyService> _lazyInstance = new Lazy<MyService>(() => new MyService());
+    private static readonly global::System.Lazy<MyService> _lazyInstance = new global::System.Lazy<MyService>(() => new MyService());
 
     /// <summary>
     /// Gets the singleton instance of <see cref="MyService"/>.
@@ -71,12 +71,12 @@ public partial class MyService
 ```csharp
 internal partial class MyService
 {
-    private static readonly Lazy<MyService> _lazyInstance = new Lazy<MyService>(() => new MyService());
+    private static readonly global::System.Lazy<MyService> _lazyInstance = new global::System.Lazy<MyService>(() => new MyService());
 
     /// <summary>
-    /// Gets the singleton instance of <see cref="MyService"/> as <see cref="IMyService"/>.
+    /// Gets the singleton instance of <see cref="MyService"/> as <see cref="global::IMyService"/>.
     /// </summary>
-    public static IMyService Instance => _lazyInstance.Value;
+    public static global::IMyService Instance => _lazyInstance.Value;
 
     private MyService() { }
 }
