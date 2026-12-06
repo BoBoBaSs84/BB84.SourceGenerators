@@ -59,7 +59,7 @@ public partial class User
 The generator creates the following members on the partial class:
 
 - `Equals(object?)` override — delegates to the typed `Equals(T?)` method
-- `Equals(T?)` implementing `IEquatable<T>` — compares all (or selected) public properties; instances of different runtime types (e.g. a base and a derived instance) are never equal, so `Equals` stays symmetric
+- `Equals(T?)` implementing `IEquatable<T>` — compares all (or selected) public properties; instances of different runtime types (e.g. a base and a derived instance) are never equal, so `Equals` stays symmetric; non-collection properties are compared with `EqualityComparer<T>.Default`, so value-type properties are not boxed
 - `GetHashCode()` override — produces a consistent hash from all (or selected) public properties
 - `operator ==` and `operator !=` — delegates to `Equals`
 
