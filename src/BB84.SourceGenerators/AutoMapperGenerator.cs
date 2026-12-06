@@ -98,7 +98,7 @@ public sealed class AutoMapperGenerator : IIncrementalGenerator
 
 		AutoMapperRequest request = new(
 			containingClassSyntax.GetNamespace(),
-			GeneratorHelpers.GetAccessibility(containingClassSyntax),
+			GeneratorHelpers.GetAccessibilityKeyword(containingType.DeclaredAccessibility),
 			containingType.Name,
 			containingTypeIsStatic,
 			GeneratorHelpers.GetOuterClasses(containingClassSyntax).ToEquatableArray(),

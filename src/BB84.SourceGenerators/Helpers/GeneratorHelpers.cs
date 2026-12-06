@@ -25,28 +25,6 @@ internal static class GeneratorHelpers
 	private static readonly string[] LineBreakSeparators = ["\r\n", "\n"];
 
 	/// <summary>
-	/// Gets the accessibility keyword for a type declaration.
-	/// </summary>
-	/// <param name="typeDeclaration">The type declaration syntax.</param>
-	/// <returns>The accessibility keyword string.</returns>
-	internal static string GetAccessibility(TypeDeclarationSyntax typeDeclaration)
-	{
-		foreach (SyntaxToken modifier in typeDeclaration.Modifiers)
-		{
-			if (modifier.IsKind(SyntaxKind.PublicKeyword))
-				return Keywords.Public;
-			if (modifier.IsKind(SyntaxKind.InternalKeyword))
-				return Keywords.Internal;
-			if (modifier.IsKind(SyntaxKind.ProtectedKeyword))
-				return Keywords.Protected;
-			if (modifier.IsKind(SyntaxKind.PrivateKeyword))
-				return Keywords.Private;
-		}
-
-		return Keywords.Internal;
-	}
-
-	/// <summary>
 	/// Gets the accessibility keyword string for a given <see cref="Accessibility"/> value.
 	/// </summary>
 	/// <param name="accessibility">The accessibility value.</param>
