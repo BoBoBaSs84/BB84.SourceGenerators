@@ -33,7 +33,8 @@ Key-based factories usually either scan assemblies with reflection at runtime or
 
 - The `interfaceType` must be an interface. A compile-time error (`BB84SG0004`) will be emitted if a non-interface type is specified.
 - Duplicate factory keys among implementations will produce a compile-time error (`BB84SG0005`).
-- Only concrete classes with a public parameterless constructor are included.
+- Only concrete, non-generic classes with a public parameterless constructor are included.
+- Only implementations declared in the current project and accessible from the factory class are included; types from referenced assemblies are not discovered.
 
 ## Usage
 

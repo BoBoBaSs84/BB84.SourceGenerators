@@ -26,6 +26,9 @@ public sealed class FactoryGeneratorDriverTests
 		MetadataReference.CreateFromFile(Assembly.Load("netstandard").Location),
 	];
 
+	// Inaccessible type, unknown type parameter, missing type arguments: the errors an invalid 'new X()' produces.
+	private static readonly string[] InvalidConstructionIds = ["CS0122", "CS0246", "CS0305"];
+
 	[TestMethod]
 	public void ShouldGenerateSource()
 	{
@@ -153,24 +156,110 @@ namespace TestNamespace
 		Assert.IsNotEmpty(generatedSources);
 	}
 
+	[TestMethod]
+	public void GenericAndInaccessibleImplementationsShouldBeSkipped()
+	{
+		string source = @"
+using BB84.SourceGenerators.Attributes;
+
+namespace TestNamespace
+{
+	public interface IShape { }
+
+	public class Circle : IShape { }
+	public class Box<T> : IShape { }
+
+	public class Outer<T>
+	{
+		public class InnerOfGeneric : IShape { }
+	}
+
+	public class Container
+	{
+		private class Hidden : IShape { }
+	}
+
+	[GenerateFactory(typeof(IShape))]
+	public static partial class ShapeFactory
+	{
+		private class Own : IShape { }
+	}
+}";
+
+		(ImmutableArray<Diagnostic> diagnostics, string[] generatedSources, Compilation output) = RunGeneratorWithOutput(source, References);
+
+		Assert.IsEmpty(diagnostics.Where(d => d.Severity == DiagnosticSeverity.Error));
+		Assert.IsEmpty(output.GetDiagnostics().Where(d => InvalidConstructionIds.Contains(d.Id)));
+		string generated = generatedSources.First(s => s.Contains("partial class ShapeFactory"));
+		Assert.Contains("\"Circle\"", generated);
+		Assert.Contains("\"Own\"", generated);
+		Assert.DoesNotContain("Box", generated);
+		Assert.DoesNotContain("InnerOfGeneric", generated);
+		Assert.DoesNotContain("Hidden", generated);
+	}
+
+	[TestMethod]
+	public void ImplementationsFromReferencedAssembliesShouldBeSkipped()
+	{
+		CSharpCompilation library = CSharpCompilation.Create(
+			assemblyName: "FactoryDriverTestLibrary",
+			syntaxTrees: [CSharpSyntaxTree.ParseText(@"
+namespace Library
+{
+	public interface IPlugin { }
+	public class PublicPlugin : IPlugin { }
+	internal class InternalPlugin : IPlugin { }
+}")],
+			references: References,
+			options: new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary));
+
+		string source = @"
+using BB84.SourceGenerators.Attributes;
+
+namespace TestNamespace
+{
+	public class LocalPlugin : Library.IPlugin { }
+
+	[GenerateFactory(typeof(Library.IPlugin))]
+	public static partial class PluginFactory
+	{
+	}
+}";
+
+		(ImmutableArray<Diagnostic> diagnostics, string[] generatedSources, Compilation output) = RunGeneratorWithOutput(source, [.. References, library.ToMetadataReference()]);
+
+		Assert.IsEmpty(diagnostics.Where(d => d.Severity == DiagnosticSeverity.Error));
+		Assert.IsEmpty(output.GetDiagnostics().Where(d => InvalidConstructionIds.Contains(d.Id)));
+		string generated = generatedSources.First(s => s.Contains("partial class PluginFactory"));
+		Assert.Contains("\"LocalPlugin\"", generated);
+		Assert.DoesNotContain("PublicPlugin", generated);
+		Assert.DoesNotContain("InternalPlugin", generated);
+	}
+
 	private static (ImmutableArray<Diagnostic> Diagnostics, string[] GeneratedSources) RunGenerator(string source)
+	{
+		(ImmutableArray<Diagnostic> diagnostics, string[] generatedSources, _) = RunGeneratorWithOutput(source, References);
+		return (diagnostics, generatedSources);
+	}
+
+	private static (ImmutableArray<Diagnostic> Diagnostics, string[] GeneratedSources, Compilation Output) RunGeneratorWithOutput(string source, MetadataReference[] references)
 	{
 		SyntaxTree syntaxTree = CSharpSyntaxTree.ParseText(source);
 
 		CSharpCompilation compilation = CSharpCompilation.Create(
 			assemblyName: "FactoryDriverTestAssembly",
 			syntaxTrees: [syntaxTree],
-			references: References,
+			references: references,
 			options: new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary));
 
 		IIncrementalGenerator[] generators = [new AttributeSourceGenerator(), new FactoryGenerator()];
 
 		GeneratorDriver driver = CSharpGeneratorDriver.Create(generators);
-		driver = driver.RunGeneratorsAndUpdateCompilation(compilation, out _, out ImmutableArray<Diagnostic> diagnostics);
+		driver = driver.RunGeneratorsAndUpdateCompilation(compilation, out Compilation output, out ImmutableArray<Diagnostic> diagnostics);
 
 		GeneratorDriverRunResult runResult = driver.GetRunResult();
 		string[] generatedSources = [.. runResult.GeneratedTrees.Select(t => t.GetText().ToString())];
 
-		return (diagnostics, generatedSources);
+		return (diagnostics, generatedSources, output);
 	}
 }

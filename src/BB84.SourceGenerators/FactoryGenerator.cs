@@ -48,7 +48,7 @@ public sealed class FactoryGenerator : IIncrementalGenerator
 			return GeneratorResult<FactoryRequest>.FromDiagnostics(type.CreateDiagnostic(DiagnosticDescriptors.FactoryRequiresInterfaceTypeDiagnostic, type.Name, interfaceSymbol.Name));
 
 		List<DiagnosticInfo> diagnostics = [];
-		List<(string TypeName, string Key)> implementations = DiscoverImplementations(diagnostics, type, context.SemanticModel.Compilation, interfaceSymbol);
+		List<(string TypeName, string Key)> implementations = DiscoverImplementations(diagnostics, type, classSymbol, context.SemanticModel.Compilation, interfaceSymbol);
 
 		if (diagnostics.Count > 0)
 			return GeneratorResult<FactoryRequest>.FromDiagnostics([.. diagnostics]);
@@ -77,22 +77,28 @@ public sealed class FactoryGenerator : IIncrementalGenerator
 	}
 
 	/// <summary>
-	/// Discovers all concrete, publicly constructible implementations of the interface in the compilation,
-	/// adding a diagnostic for each duplicate factory key.
+	/// Discovers all concrete, non-generic, publicly constructible implementations of the interface declared
+	/// in the current assembly and accessible from the factory, adding a diagnostic for each duplicate factory key.
 	/// </summary>
 	/// <param name="diagnostics">The list the duplicate key diagnostics are added to.</param>
 	/// <param name="type">The factory class.</param>
+	/// <param name="factorySymbol">The factory class symbol, used for the accessibility check.</param>
 	/// <param name="compilation">The compilation to search.</param>
 	/// <param name="interfaceSymbol">The target interface.</param>
 	/// <returns>The fully qualified implementation type names and their keys.</returns>
-	private static List<(string TypeName, string Key)> DiscoverImplementations(List<DiagnosticInfo> diagnostics, TypeTargetInfo type, Compilation compilation, INamedTypeSymbol interfaceSymbol)
+	private static List<(string TypeName, string Key)> DiscoverImplementations(List<DiagnosticInfo> diagnostics, TypeTargetInfo type, INamedTypeSymbol factorySymbol, Compilation compilation, INamedTypeSymbol interfaceSymbol)
 	{
 		List<(string TypeName, string Key)> implementations = [];
 		HashSet<string> seenKeys = new(StringComparer.Ordinal);
 
-		foreach (INamedTypeSymbol candidate in GetAllNamedTypes(compilation.GlobalNamespace))
+		// Only the current assembly: referenced assemblies would be enumerated on every compilation change.
+		foreach (INamedTypeSymbol candidate in GetAllNamedTypes(compilation.Assembly.GlobalNamespace))
 		{
-			if (candidate.TypeKind != TypeKind.Class || candidate.IsAbstract || candidate.IsStatic)
+			// IsGenericType is also true for types nested in a generic type, which cannot be constructed either.
+			if (candidate.TypeKind != TypeKind.Class || candidate.IsAbstract || candidate.IsStatic || candidate.IsGenericType)
+				continue;
+
+			if (!compilation.IsSymbolAccessibleWithin(candidate, factorySymbol))
 				continue;
 
 			if (!ImplementsInterface(candidate, interfaceSymbol))
