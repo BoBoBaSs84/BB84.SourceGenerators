@@ -24,9 +24,10 @@ namespace TestNamespace
         /// <returns>A new <see cref="Inner"/> instance with the same property values.</returns>
         public Inner Clone()
         {
-          Inner clone = new Inner();
-          clone.Id = this.Id;
-          return clone;
+          return new Inner
+          {
+            Id = this.Id,
+          };
         }
 
         /// <summary>
@@ -37,9 +38,10 @@ namespace TestNamespace
         /// <returns>A new <see cref="Inner"/> instance with deeply cloned property values.</returns>
         public Inner DeepClone()
         {
-          Inner clone = new Inner();
-          clone.Id = this.Id;
-          return clone;
+          return new Inner
+          {
+            Id = this.Id,
+          };
         }
 
         /// <inheritdoc/>

@@ -20,12 +20,13 @@ namespace TestNamespace
     /// <returns>A new <see cref="Model"/> instance with the same property values.</returns>
     public Model Clone()
     {
-      Model clone = new Model();
-      clone.Id = this.Id;
-      clone.Name = this.Name;
-      clone.Child = this.Child;
-      clone.Other = this.Other;
-      return clone;
+      return new Model
+      {
+        Id = this.Id,
+        Name = this.Name,
+        Child = this.Child,
+        Other = this.Other,
+      };
     }
 
     /// <summary>
@@ -36,12 +37,13 @@ namespace TestNamespace
     /// <returns>A new <see cref="Model"/> instance with deeply cloned property values.</returns>
     public Model DeepClone()
     {
-      Model clone = new Model();
-      clone.Id = this.Id;
-      clone.Name = this.Name;
-      clone.Child = this.Child?.DeepClone();
-      clone.Other = this.Other;
-      return clone;
+      return new Model
+      {
+        Id = this.Id,
+        Name = this.Name,
+        Child = this.Child?.DeepClone(),
+        Other = this.Other,
+      };
     }
 
     /// <inheritdoc/>

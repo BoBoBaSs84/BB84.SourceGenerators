@@ -20,9 +20,10 @@ namespace TestNamespace
     /// <returns>A new <see cref="Item"/> instance with the same property values.</returns>
     public Item Clone()
     {
-      Item clone = new Item();
-      clone.Value = this.Value;
-      return clone;
+      return new Item
+      {
+        Value = this.Value,
+      };
     }
 
     /// <summary>
@@ -33,9 +34,10 @@ namespace TestNamespace
     /// <returns>A new <see cref="Item"/> instance with deeply cloned property values.</returns>
     public Item DeepClone()
     {
-      Item clone = new Item();
-      clone.Value = this.Value;
-      return clone;
+      return new Item
+      {
+        Value = this.Value,
+      };
     }
 
     /// <inheritdoc/>

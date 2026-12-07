@@ -16,6 +16,7 @@ Generates `Clone()` and `DeepClone()` methods for classes and structs, implement
 - Automatically deep copies collection properties (`List<T>`, `Dictionary<K,V>`, `T[]`, `ImmutableArray<T>`, read-only collections)
 - Deep clones collection elements when they are marked with `[GenerateCloneable]`
 - Supports both classes and structs
+- Supports `init`-only and `required` properties (copies are built with object initializers or `with` expressions)
 - Implements `ICloneable` for framework compatibility
 - Supports property exclusion for transient or computed fields
 
