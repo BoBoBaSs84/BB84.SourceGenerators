@@ -296,6 +296,103 @@ namespace TestNamespace
 		Assert.IsEmpty(nonAttributeSources, "Empty enum should not produce extension methods.");
 	}
 
+	[TestMethod]
+	public void InternalEnumShouldGenerateInternalExtensionsClass()
+	{
+		string source = @"
+using BB84.SourceGenerators.Attributes;
+
+namespace TestNamespace
+{
+	[GenerateEnumeratorExtensions]
+	internal enum Status { Active, Inactive }
+}";
+
+		(ImmutableArray<Diagnostic> diagnostics, string[] generatedSources) = RunGenerator(source);
+
+		Assert.IsEmpty(diagnostics.Where(d => d.Severity == DiagnosticSeverity.Error));
+		string generated = generatedSources.Single(s => s.Contains("StatusExtensions"));
+		Assert.Contains("internal static partial class StatusExtensions", generated);
+	}
+
+	[TestMethod]
+	[DataRow("public class Outer", "public")]
+	[DataRow("internal class Outer", "internal")]
+	[DataRow("public struct Outer", "public")]
+	public void NestedEnumShouldGenerateExtensionsClassWithEffectiveAccessibility(string outerDeclaration, string expectedAccessibility)
+	{
+		string source = $@"
+using BB84.SourceGenerators.Attributes;
+
+namespace TestNamespace
+{{
+	{outerDeclaration}
+	{{
+		[GenerateEnumeratorExtensions]
+		public enum Color {{ Red, Green }}
+	}}
+
+	public class Other
+	{{
+		[GenerateEnumeratorExtensions]
+		public enum Color {{ Blue }}
+	}}
+}}";
+
+		(ImmutableArray<Diagnostic> diagnostics, string[] generatedSources) = RunGenerator(source);
+
+		Assert.IsEmpty(diagnostics.Where(d => d.Severity == DiagnosticSeverity.Error));
+		string generated = generatedSources.Single(s => s.Contains("OuterColorExtensions"));
+		Assert.Contains($"{expectedAccessibility} static partial class OuterColorExtensions", generated);
+		Assert.Contains("public static string ToStringFast(this Outer.Color value)", generated);
+		Assert.Contains("Outer.Color.Red => nameof(Outer.Color.Red)", generated);
+		Assert.ContainsSingle(generatedSources.Where(s => s.Contains("public static partial class OtherColorExtensions")));
+	}
+
+	[TestMethod]
+	[DataRow("public class Outer { [GenerateEnumeratorExtensions] private enum Color { Red } }", "Outer.Color")]
+	[DataRow("public class Outer { [GenerateEnumeratorExtensions] protected enum Color { Red } }", "Outer.Color")]
+	[DataRow("public class Outer { private class Inner { [GenerateEnumeratorExtensions] public enum Color { Red } } }", "Outer.Inner.Color")]
+	public void InaccessibleNestedEnumShouldReportDiagnostic(string declaration, string enumName)
+	{
+		string source = $@"
+using BB84.SourceGenerators.Attributes;
+
+namespace TestNamespace
+{{
+	{declaration}
+}}";
+
+		(ImmutableArray<Diagnostic> diagnostics, string[] generatedSources) = RunGenerator(source);
+
+		Diagnostic diagnostic = diagnostics.Single(d => d.Severity == DiagnosticSeverity.Error);
+		Assert.AreEqual("BB84SG0044", diagnostic.Id);
+		Assert.Contains($"'{enumName}'", diagnostic.GetMessage(System.Globalization.CultureInfo.InvariantCulture));
+		Assert.IsFalse(generatedSources.Any(s => s.Contains("ColorExtensions")));
+	}
+
+	[TestMethod]
+	public void EnumNestedInGenericTypeShouldReportDiagnostic()
+	{
+		string source = @"
+using BB84.SourceGenerators.Attributes;
+
+namespace TestNamespace
+{
+	public class Outer<T>
+	{
+		[GenerateEnumeratorExtensions]
+		public enum Color { Red }
+	}
+}";
+
+		(ImmutableArray<Diagnostic> diagnostics, string[] generatedSources) = RunGenerator(source);
+
+		Diagnostic diagnostic = diagnostics.Single(d => d.Severity == DiagnosticSeverity.Error);
+		Assert.AreEqual("BB84SG0043", diagnostic.Id);
+		Assert.IsFalse(generatedSources.Any(s => s.Contains("ColorExtensions")));
+	}
+
 	private static (ImmutableArray<Diagnostic> Diagnostics, string[] GeneratedSources) RunGenerator(string source)
 	{
 		SyntaxTree syntaxTree = CSharpSyntaxTree.ParseText(source);

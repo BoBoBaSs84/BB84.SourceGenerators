@@ -18,7 +18,7 @@ namespace TestNamespace
   /// <summary>
   /// The <see cref="MyEnumExtensions"/> class provides extension methods for the <see cref="MyEnum"/> enumeration.
   /// </summary>
-  public static partial class MyEnumExtensions
+  internal static partial class MyEnumExtensions
   {
     /// <summary>
     /// Returns the name of the enumeration <paramref name="value"/> as a string.

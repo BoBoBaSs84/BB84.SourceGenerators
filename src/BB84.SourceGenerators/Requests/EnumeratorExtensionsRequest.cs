@@ -11,7 +11,9 @@ namespace BB84.SourceGenerators.Requests;
 /// Represents a request to generate extension methods for an enumeration marked with the
 /// <c>[GenerateEnumeratorExtensions]</c> attribute.
 /// </summary>
-/// <param name="EnumName">The name of the enumeration.</param>
+/// <param name="EnumName">The name of the enumeration relative to its namespace, including containing types (e.g. <c>Outer.Color</c>).</param>
+/// <param name="ClassName">The name of the generated extensions class (e.g. <c>OuterColorExtensions</c>).</param>
+/// <param name="Accessibility">The accessibility keyword of the extensions class: <c>public</c> or <c>internal</c>.</param>
 /// <param name="NamespaceName">The namespace of the enumeration.</param>
 /// <param name="UnderlyingTypeName">The keyword of the underlying integral type of the enumeration (e.g. <c>int</c>).</param>
 /// <param name="Members">
@@ -24,6 +26,8 @@ namespace BB84.SourceGenerators.Requests;
 /// </param>
 internal sealed record EnumeratorExtensionsRequest(
 	string EnumName,
+	string ClassName,
+	string Accessibility,
 	string NamespaceName,
 	string UnderlyingTypeName,
 	EquatableArray<(string Name, string? Description, bool IsAlias)> Members,

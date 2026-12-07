@@ -16,44 +16,44 @@ using System.Globalization;
 namespace TestNamespace
 {
   /// <summary>
-  /// The <see cref="InnerEnumExtensions"/> class provides extension methods for the <see cref="InnerEnum"/> enumeration.
+  /// The <see cref="OuterInnerEnumExtensions"/> class provides extension methods for the <see cref="Outer.InnerEnum"/> enumeration.
   /// </summary>
-  public static partial class InnerEnumExtensions
+  public static partial class OuterInnerEnumExtensions
   {
     /// <summary>
     /// Returns the name of the enumeration <paramref name="value"/> as a string.
     /// </summary>
     /// <param name="value">The enumeration value to convert to a string.</param>
     /// <returns>The name of the enumeration value as a string.</returns>
-    public static string ToStringFast(this InnerEnum value)
+    public static string ToStringFast(this Outer.InnerEnum value)
     {
       return value switch
       {
-        InnerEnum.A => nameof(InnerEnum.A),
-        InnerEnum.B => nameof(InnerEnum.B),
+        Outer.InnerEnum.A => nameof(Outer.InnerEnum.A),
+        Outer.InnerEnum.B => nameof(Outer.InnerEnum.B),
         _ => value.ToString()
       };
     }
 
     /// <summary>
     /// Returns whether the specified enumeration <paramref name="value"/> is defined
-    /// in the <see cref="InnerEnum"/>.
+    /// in the <see cref="Outer.InnerEnum"/>.
     /// </summary>
     /// <param name="value">The enumeration value to check.</param>
     /// <returns>True if the enumeration value is defined; otherwise, false.</returns>
-    public static bool IsDefinedFast(this InnerEnum value)
+    public static bool IsDefinedFast(this Outer.InnerEnum value)
     {
       return value switch
       {
-        InnerEnum.A => true,
-        InnerEnum.B => true,
+        Outer.InnerEnum.A => true,
+        Outer.InnerEnum.B => true,
         _ => false
       };
     }
 
     /// <summary>
     /// Returns whether the specified enumeration <paramref name="name"/> is defined
-    /// in the <see cref="InnerEnum"/>.
+    /// in the <see cref="Outer.InnerEnum"/>.
     /// </summary>
     /// <param name="name">The name of the enumeration value to check.</param>
     /// <returns>True if the enumeration value is defined; otherwise, false.</returns>
@@ -61,28 +61,28 @@ namespace TestNamespace
     {
       return name switch
       {
-        nameof(InnerEnum.A) => true,
-        nameof(InnerEnum.B) => true,
+        nameof(Outer.InnerEnum.A) => true,
+        nameof(Outer.InnerEnum.B) => true,
         _ => false
       };
     }
 
     /// <summary>
     /// Tries to convert the specified <paramref name="value"/> to its
-    /// <see cref="InnerEnum"/> equivalent.
+    /// <see cref="Outer.InnerEnum"/> equivalent.
     /// </summary>
     /// <param name="value">The name of the enumeration value to parse.</param>
     /// <param name="result">The parsed enumeration value, or the default value if parsing failed.</param>
     /// <returns>True if <paramref name="value"/> was parsed successfully; otherwise, false.</returns>
-    public static bool TryParseFast(string? value, out InnerEnum result)
+    public static bool TryParseFast(string? value, out Outer.InnerEnum result)
     {
       switch (value)
       {
-        case nameof(InnerEnum.A):
-          result = InnerEnum.A;
+        case nameof(Outer.InnerEnum.A):
+          result = Outer.InnerEnum.A;
           return true;
-        case nameof(InnerEnum.B):
-          result = InnerEnum.B;
+        case nameof(Outer.InnerEnum.B):
+          result = Outer.InnerEnum.B;
           return true;
         default:
           result = default;
@@ -92,14 +92,14 @@ namespace TestNamespace
 
     /// <summary>
     /// Tries to convert the specified <paramref name="value"/> to its
-    /// <see cref="InnerEnum"/> equivalent. Surrounding white space is ignored.
+    /// <see cref="Outer.InnerEnum"/> equivalent. Surrounding white space is ignored.
     /// </summary>
     /// <param name="value">The name or numeric value of the enumeration value to parse.</param>
     /// <param name="ignoreCase">Whether member names are matched case-insensitively.</param>
     /// <param name="allowNumeric">Whether a numeric value (e.g. <c>"1"</c>) is accepted; it must be a defined value.</param>
     /// <param name="result">The parsed enumeration value, or the default value if parsing failed.</param>
     /// <returns>True if <paramref name="value"/> was parsed successfully; otherwise, false.</returns>
-    public static bool TryParseFast(string? value, bool ignoreCase, bool allowNumeric, out InnerEnum result)
+    public static bool TryParseFast(string? value, bool ignoreCase, bool allowNumeric, out Outer.InnerEnum result)
     {
       if (value is null)
       {
@@ -110,14 +110,14 @@ namespace TestNamespace
       string trimmed = value.Trim();
       if (ignoreCase)
       {
-        if (string.Equals(trimmed, nameof(InnerEnum.A), StringComparison.OrdinalIgnoreCase))
+        if (string.Equals(trimmed, nameof(Outer.InnerEnum.A), StringComparison.OrdinalIgnoreCase))
         {
-          result = InnerEnum.A;
+          result = Outer.InnerEnum.A;
           return true;
         }
-        if (string.Equals(trimmed, nameof(InnerEnum.B), StringComparison.OrdinalIgnoreCase))
+        if (string.Equals(trimmed, nameof(Outer.InnerEnum.B), StringComparison.OrdinalIgnoreCase))
         {
-          result = InnerEnum.B;
+          result = Outer.InnerEnum.B;
           return true;
         }
       }
@@ -128,7 +128,7 @@ namespace TestNamespace
 
       if (allowNumeric && int.TryParse(trimmed, NumberStyles.Integer, CultureInfo.InvariantCulture, out int number))
       {
-        result = (InnerEnum)number;
+        result = (Outer.InnerEnum)number;
         if (result.IsDefinedFast())
           return true;
       }
@@ -138,45 +138,45 @@ namespace TestNamespace
     }
 
     /// <summary>
-    /// Returns the description of the <see cref="InnerEnum"/> enumeration if the
+    /// Returns the description of the <see cref="Outer.InnerEnum"/> enumeration if the
     /// <see cref="System.ComponentModel.DescriptionAttribute"/> is applied to the
     /// enumeration value; otherwise, returns the name of the enumeration value.
     /// </summary>
     /// <param name="value">The enumeration value to get the description for.</param>
     /// <returns>The description of the enumeration value, or its name if no description is set.</returns>
-    public static string GetDescriptionFast(this InnerEnum value)
+    public static string GetDescriptionFast(this Outer.InnerEnum value)
     {
       return value switch
       {
-        InnerEnum.A => nameof(InnerEnum.A),
-        InnerEnum.B => nameof(InnerEnum.B),
+        Outer.InnerEnum.A => nameof(Outer.InnerEnum.A),
+        Outer.InnerEnum.B => nameof(Outer.InnerEnum.B),
         _ => value.ToString()
       };
     }
 
     /// <summary>
-    /// Returns the names of the <see cref="InnerEnum"/> enumeration as an collection of strings.
+    /// Returns the names of the <see cref="Outer.InnerEnum"/> enumeration as an collection of strings.
     /// </summary>
     /// <returns>An array of strings containing the names of the enumeration values.</returns>
     public static IEnumerable<string> GetNamesFast()
     {
       return new[]
       {
-        nameof(InnerEnum.A),
-        nameof(InnerEnum.B),
+        nameof(Outer.InnerEnum.A),
+        nameof(Outer.InnerEnum.B),
       };
     }
 
     /// <summary>
-    /// Returns the values of the <see cref="InnerEnum"/> enumeration.
+    /// Returns the values of the <see cref="Outer.InnerEnum"/> enumeration.
     /// </summary>
     /// <returns>An collection of the enumeration values.</returns>
-    public static IEnumerable<InnerEnum> GetValuesFast()
+    public static IEnumerable<Outer.InnerEnum> GetValuesFast()
     {
       return new[]
       {
-        InnerEnum.A,
-        InnerEnum.B,
+        Outer.InnerEnum.A,
+        Outer.InnerEnum.B,
       };
     }
 

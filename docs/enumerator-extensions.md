@@ -82,6 +82,26 @@ IEnumerable<string> names = StatusExtensions.GetNamesFast();
 IEnumerable<Status> values = StatusExtensions.GetValuesFast();
 ```
 
+### Accessibility and Nested Enums
+
+The extensions class is declared in the namespace of the enum and has its effective accessibility: `public` if the enum and all containing types are public, otherwise `internal`. For a nested enum the class name joins the containing type names, so `Outer.Color` gets `OuterColorExtensions`:
+
+```csharp
+public class Outer
+{
+    [GenerateEnumeratorExtensions]
+    public enum Color { Red, Green }
+}
+
+[GenerateEnumeratorExtensions]
+internal enum Status { Active }  // internal static partial class StatusExtensions
+
+string name = Outer.Color.Red.ToStringFast();            // "Red"
+OuterColorExtensions.TryParseFast("Green", out Outer.Color green);
+```
+
+An enum that is, or is nested in, a `private` or `protected` type cannot be exposed at namespace level and reports `BB84SG0044`. An enum nested in a generic type reports `BB84SG0043`.
+
 ### Aliases
 
 Members that share a value with an earlier member (aliases) are supported. Value-based methods (`ToStringFast()`, `IsDefinedFast(this TEnum value)`, `GetDescriptionFast()`) emit one case per distinct value, and the first declared member wins. Name-based methods (`IsDefinedFast(string name)`, `TryParseFast`) keep every member. `GetNamesFast()` and `GetValuesFast()` list every member, so `GetValuesFast()` contains the duplicate values, like `Enum.GetValues()`.
@@ -160,3 +180,10 @@ PermissionsExtensions.TryParseFast("1, Execute", true, true, out Permissions g, 
 PermissionsExtensions.TryParseFast("3", true, true, out Permissions h, ",");            // true, Read | Write
 PermissionsExtensions.TryParseFast("8", true, true, out Permissions i, ",");            // false, undefined bit
 ```
+
+## Diagnostics
+
+| ID           | Severity | Description                                                         |
+| ------------ | -------- | ------------------------------------------------------------------- |
+| `BB84SG0043` | Error    | The enum is nested in a generic type                                |
+| `BB84SG0044` | Error    | The enum, or a containing type, is `private` or `protected`         |

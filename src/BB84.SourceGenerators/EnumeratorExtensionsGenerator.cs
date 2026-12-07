@@ -5,6 +5,7 @@
 // LICENSE file in the root directory of this source tree.
 using System.Collections.Immutable;
 
+using BB84.SourceGenerators.Analyzers;
 using BB84.SourceGenerators.Attributes;
 using BB84.SourceGenerators.Extensions;
 using BB84.SourceGenerators.Helpers;
@@ -46,7 +47,7 @@ public sealed class EnumeratorExtensionsGenerator : IIncrementalGenerator
 		sb.AppendLine();
 		sb.OpenNamespace(request.NamespaceName);
 
-		AppendClassStart(sb, enumName);
+		AppendClassStart(sb, request.Accessibility, request.ClassName, enumName);
 
 		AppendToStringFast(sb, enumName, members);
 
@@ -75,8 +76,21 @@ public sealed class EnumeratorExtensionsGenerator : IIncrementalGenerator
 
 	private static GeneratorResult<EnumeratorExtensionsRequest>? Transform(GeneratorAttributeSyntaxContext context, CancellationToken cancellationToken)
 	{
-		if (context.TargetNode is not EnumDeclarationSyntax enumDeclaration)
+		if (context.TargetNode is not EnumDeclarationSyntax enumDeclaration || context.TargetSymbol is not INamedTypeSymbol enumSymbol)
 			return null;
+
+		if (GetGenericContainingType(enumSymbol.ContainingType) is { } genericType)
+			return GeneratorResult<EnumeratorExtensionsRequest>.FromDiagnostics(DiagnosticInfo.Create(DiagnosticDescriptors.GenericTypeNotSupportedDiagnostic, LocationInfo.From(enumDeclaration.Identifier), AttributeNames.ShortName, genericType.ToDisplayString(SymbolDisplayFormat.MinimallyQualifiedFormat)));
+
+		// Nested enums are referenced relative to the namespace (Outer.Color); the extension class joins the names (OuterColorExtensions).
+		List<string> typeNames = [];
+		for (INamedTypeSymbol? type = enumSymbol; type is not null; type = type.ContainingType)
+			typeNames.Insert(0, type.Name);
+
+		string enumName = string.Join(".", typeNames);
+
+		if (GetAccessibility(enumSymbol) is not { } accessibility)
+			return GeneratorResult<EnumeratorExtensionsRequest>.FromDiagnostics(DiagnosticInfo.Create(DiagnosticDescriptors.EnumeratorExtensionsInaccessibleEnumDiagnostic, LocationInfo.From(enumDeclaration.Identifier), enumName));
 
 		ImmutableArray<EnumMemberDeclarationSyntax> members = [.. enumDeclaration.Members
 				.OfType<EnumMemberDeclarationSyntax>()];
@@ -89,16 +103,47 @@ public sealed class EnumeratorExtensionsGenerator : IIncrementalGenerator
 
 		EquatableArray<(string Name, string? Description, bool IsAlias)> memberInfos = GetMemberInfos(members, semanticModel, descriptionAttributeSymbol, cancellationToken);
 
-		bool isFlags = IsFlagsEnum(context.TargetSymbol, semanticModel);
+		bool isFlags = IsFlagsEnum(enumSymbol, semanticModel);
 		EquatableArray<string> flagMembers = isFlags
 			? GetSingleBitMemberNames(members, semanticModel, cancellationToken)
 			: EquatableArray<string>.Empty;
 
-		string underlyingTypeName = context.TargetSymbol is INamedTypeSymbol { EnumUnderlyingType: INamedTypeSymbol underlyingType }
-			? underlyingType.ToDisplayString()
-			: "int";
+		string underlyingTypeName = enumSymbol.EnumUnderlyingType?.ToDisplayString() ?? "int";
 
-		return GeneratorResult<EnumeratorExtensionsRequest>.FromRequest(new EnumeratorExtensionsRequest(enumDeclaration.Identifier.Text, enumDeclaration.GetNamespace(), underlyingTypeName, memberInfos, isFlags, flagMembers));
+		return GeneratorResult<EnumeratorExtensionsRequest>.FromRequest(new EnumeratorExtensionsRequest(enumName, $"{string.Concat(typeNames)}Extensions", accessibility, enumDeclaration.GetNamespace(), underlyingTypeName, memberInfos, isFlags, flagMembers));
+	}
+
+	private static INamedTypeSymbol? GetGenericContainingType(INamedTypeSymbol? containingType)
+	{
+		for (INamedTypeSymbol? type = containingType; type is not null; type = type.ContainingType)
+		{
+			if (type.Arity > 0)
+				return type;
+		}
+
+		return null;
+	}
+
+	// The extension class is declared at namespace level, so it can only expose an enum that is public or internal there.
+	private static string? GetAccessibility(INamedTypeSymbol enumSymbol)
+	{
+		bool isPublic = true;
+
+		for (INamedTypeSymbol? type = enumSymbol; type is not null; type = type.ContainingType)
+		{
+			switch (type.DeclaredAccessibility)
+			{
+				case Accessibility.Public:
+					break;
+				case Accessibility.Internal or Accessibility.ProtectedOrInternal:
+					isPublic = false;
+					break;
+				default:
+					return null;
+			}
+		}
+
+		return isPublic ? "public" : "internal";
 	}
 
 	private static EquatableArray<(string Name, string? Description, bool IsAlias)> GetMemberInfos(ImmutableArray<EnumMemberDeclarationSyntax> members, SemanticModel semanticModel, INamedTypeSymbol? descriptionAttributeSymbol, CancellationToken cancellationToken)
@@ -164,10 +209,10 @@ public sealed class EnumeratorExtensionsGenerator : IIncrementalGenerator
 	private static bool Predicate(SyntaxNode node, CancellationToken cancellationToken)
 		=> node is EnumDeclarationSyntax;
 
-	private static void AppendClassStart(SourceBuilder sb, string enumName)
+	private static void AppendClassStart(SourceBuilder sb, string accessibility, string className, string enumName)
 	{
-		sb.AppendSummary($"The <see cref=\"{enumName}Extensions\"/> class provides extension methods for the <see cref=\"{enumName}\"/> enumeration.");
-		sb.AppendLine($"public static partial class {enumName}Extensions");
+		sb.AppendSummary($"The <see cref=\"{className}\"/> class provides extension methods for the <see cref=\"{enumName}\"/> enumeration.");
+		sb.AppendLine($"{accessibility} static partial class {className}");
 		sb.OpenBrace();
 	}
 

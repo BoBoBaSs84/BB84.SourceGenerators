@@ -403,6 +403,16 @@ internal static class DiagnosticDescriptors
 		messageFormat: "The [{0}] attribute cannot be used on or in generic type '{1}'");
 
 	/// <summary>
+	/// Represents a diagnostic error indicating that an enumeration marked with <c>[GenerateEnumeratorExtensions]</c>,
+	/// or one of its containing types, is private or protected. The extensions class is declared at namespace level
+	/// and cannot expose such an enumeration.
+	/// </summary>
+	internal static readonly DiagnosticDescriptor EnumeratorExtensionsInaccessibleEnumDiagnostic = Error(
+		id: "BB84SG0044",
+		title: "Enumeration is not accessible from its namespace",
+		messageFormat: "Enumeration '{0}' is marked with [GenerateEnumeratorExtensions] but it, or a containing type, is private or protected");
+
+	/// <summary>
 	/// Creates an enabled-by-default error descriptor in the <see cref="Category"/> category.
 	/// </summary>
 	/// <param name="id">The diagnostic identifier.</param>

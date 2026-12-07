@@ -413,7 +413,7 @@ public class G { public GlobalEnum Global { get; set; } }");
 
 		Assert.AreEqual(ValueConversionKind.FastEnum, Kind(Type(symbol, "Fast")));
 		Assert.AreEqual(ValueConversionKind.FastFlagsEnum, Kind(Type(symbol, "Flags")));
-		Assert.AreEqual(ValueConversionKind.Enum, Kind(Type(symbol, "Internal")));
+		Assert.AreEqual(ValueConversionKind.FastEnum, Kind(Type(symbol, "Internal")));
 		Assert.AreEqual(ValueConversionKind.Enum, Kind(Type(symbol, "Empty")));
 		Assert.AreEqual(ValueConversionKind.Enum, Kind(Type(symbol, "NestedEnum")));
 		Assert.AreEqual(ValueConversionKind.Enum, Kind(Type(symbol, "Plain")));
