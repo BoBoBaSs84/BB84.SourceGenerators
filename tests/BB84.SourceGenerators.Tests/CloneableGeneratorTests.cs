@@ -342,6 +342,32 @@ public sealed class CloneableGeneratorTests
 		Assert.IsNull(clone.Scores);
 		Assert.IsNull(clone.Numbers);
 	}
+
+	[TestMethod]
+	public void CloneShouldCopyInitOnlyAndRequiredProperties()
+	{
+		CloneableInitModel original = new() { Name = "John", Tags = ["a"] };
+
+		CloneableInitModel clone = original.Clone();
+		CloneableInitModel deepClone = original.DeepClone();
+
+		Assert.AreEqual("John", clone.Name);
+		Assert.AreSame(original.Tags, clone.Tags);
+		Assert.AreEqual("John", deepClone.Name);
+		Assert.AreNotSame(original.Tags, deepClone.Tags);
+		CollectionAssert.AreEqual(original.Tags, deepClone.Tags);
+	}
+
+	[TestMethod]
+	public void StructDeepCloneShouldCopyInitOnlyProperties()
+	{
+		CloneableInitStructModel original = new() { Id = 7, Tags = ["a"] };
+
+		CloneableInitStructModel clone = original.DeepClone();
+
+		Assert.AreEqual(7, clone.Id);
+		Assert.AreNotSame(original.Tags, clone.Tags);
+	}
 }
 
 [GenerateCloneable]
@@ -406,4 +432,18 @@ public partial struct CloneableStructWithRefModel
 {
 	public int Id { get; set; }
 	public List<string>? Tags { get; set; }
+}
+
+[GenerateCloneable]
+public partial class CloneableInitModel
+{
+	public required string Name { get; init; }
+	public List<string>? Tags { get; init; }
+}
+
+[GenerateCloneable]
+public partial struct CloneableInitStructModel
+{
+	public int Id { get; init; }
+	public List<string>? Tags { get; init; }
 }

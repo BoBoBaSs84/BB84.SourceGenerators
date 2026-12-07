@@ -147,17 +147,10 @@ public sealed class CloneableGenerator : IIncrementalGenerator
 		sb.OpenBrace();
 
 		if (isStruct)
-		{
-			sb.AppendLine($"{typeName} clone = this;");
-		}
+			sb.AppendLine("return this;");
 		else
-		{
-			sb.AppendLine($"{typeName} clone = new {typeName}();");
-			foreach (PropertyDescriptor property in properties)
-				sb.AppendLine($"clone.{property.Name} = this.{property.Name};");
-		}
+			AppendInitializer(sb, $"new {typeName}", properties, static p => $"this.{p.Name}");
 
-		sb.AppendLine("return clone;");
 		sb.CloseBrace();
 	}
 
@@ -172,33 +165,35 @@ public sealed class CloneableGenerator : IIncrementalGenerator
 		sb.AppendLine($"public {typeName} DeepClone()");
 		sb.OpenBrace();
 
-		if (isStruct)
-			sb.AppendLine($"{typeName} clone = this;");
-		else
-			sb.AppendLine($"{typeName} clone = new {typeName}();");
+		// init-only and required members can only be set in an object initializer or with expression
+		AppendInitializer(sb, isStruct ? "this with" : $"new {typeName}", properties, GetDeepCloneExpression);
 
-		foreach (PropertyDescriptor property in properties)
-		{
-			AppendDeepCloneProperty(sb, property);
-		}
-
-		sb.AppendLine("return clone;");
 		sb.CloseBrace();
 	}
 
-	private static void AppendDeepCloneProperty(SourceBuilder sb, PropertyDescriptor property)
+	private static void AppendInitializer(SourceBuilder sb, string creation, ImmutableArray<PropertyDescriptor> properties, Func<PropertyDescriptor, string> expression)
+	{
+		sb.AppendLine($"return {creation}");
+		sb.OpenBrace();
+
+		foreach (PropertyDescriptor property in properties)
+			sb.AppendLine($"{property.Name} = {expression(property)},");
+
+		sb.Outdent();
+		sb.AppendLine("};");
+	}
+
+	private static string GetDeepCloneExpression(PropertyDescriptor property)
 	{
 		string src = $"this.{property.Name}";
 		DeepCloneRule rule = DeepCloneRules.TryGetValue(property.CollectionKind, out DeepCloneRule? kindRule) ? kindRule : DefaultDeepCloneRule;
 		bool nullAware = rule.SupportsNullable && property.IsNullable;
 
-		string expression = rule.IsCloneable(property)
+		return rule.IsCloneable(property)
 			? $"{src}{(nullAware ? "?" : string.Empty)}{rule.CloneSuffix}"
 			: nullAware
 				? $"{src} is not null ? {rule.Copy(property, src)} : null"
 				: rule.Copy(property, src);
-
-		sb.AppendLine($"clone.{property.Name} = {expression};");
 	}
 
 	private static readonly DeepCloneRule DefaultDeepCloneRule =

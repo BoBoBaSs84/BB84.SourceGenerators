@@ -42,8 +42,8 @@ public sealed class CloneableGeneratorDriverTests
 
 		Assert.Contains("partial class BasicModel : ICloneable", src);
 		Assert.Contains("public BasicModel Clone()", src);
-		Assert.Contains("BasicModel clone = new BasicModel();", src);
-		Assert.Contains("clone.Id = this.Id;", src);
+		Assert.Contains("return new BasicModel", src);
+		Assert.Contains("Id = this.Id,", src);
 		Assert.Contains("public BasicModel DeepClone()", src);
 		Assert.Contains("object ICloneable.Clone()", src);
 		Assert.Contains("=> DeepClone();", src);
@@ -57,8 +57,36 @@ public sealed class CloneableGeneratorDriverTests
 	public partial struct Point { public int X { get; set; } }", "partial struct Point");
 
 		Assert.Contains("partial struct Point : ICloneable", src);
-		Assert.Contains("Point clone = this;", src);
+		Assert.Contains("return this;", src);
 		Assert.Contains("public Point DeepClone()", src);
+		Assert.Contains("return this with", src);
+	}
+
+	[TestMethod]
+	public void InitOnlyAndRequiredPropertiesShouldBeSetInObjectInitializer()
+	{
+		string src = Generate(@"
+	[GenerateCloneable]
+	public partial class Person
+	{
+		public required string Name { get; init; }
+		public int Age { get; init; }
+	}", "partial class Person");
+
+		Assert.Contains("return new Person", src);
+		Assert.Contains("Name = this.Name,", src);
+		Assert.Contains("Age = this.Age,", src);
+	}
+
+	[TestMethod]
+	public void InitOnlyStructPropertiesShouldBeSetInWithExpression()
+	{
+		string src = Generate(@"
+	[GenerateCloneable]
+	public partial struct Size { public int Width { get; init; } }", "partial struct Size");
+
+		Assert.Contains("return this with", src);
+		Assert.Contains("Width = this.Width,", src);
 	}
 
 	[TestMethod]
@@ -82,7 +110,7 @@ public sealed class CloneableGeneratorDriverTests
 	[GenerateCloneable]
 	public partial class Bag { public System.Collections.Generic.List<Item> Items { get; set; } }", "partial class Bag");
 
-		Assert.Contains("clone.Items = this.Items.Select(x => x.DeepClone()).ToList();", src);
+		Assert.Contains("Items = this.Items.Select(x => x.DeepClone()).ToList(),", src);
 		Assert.Contains("using System.Linq;", src);
 		Assert.Contains("using System.Collections.Generic;", src);
 	}
@@ -94,7 +122,7 @@ public sealed class CloneableGeneratorDriverTests
 	[GenerateCloneable]
 	public partial class NumberBag { public System.Collections.Generic.List<int>? Numbers { get; set; } }", "partial class NumberBag");
 
-		Assert.Contains("clone.Numbers = this.Numbers is not null ? new List<int>(this.Numbers) : null;", src);
+		Assert.Contains("Numbers = this.Numbers is not null ? new List<int>(this.Numbers) : null,", src);
 	}
 
 	[TestMethod]
@@ -104,7 +132,7 @@ public sealed class CloneableGeneratorDriverTests
 	[GenerateCloneable]
 	public partial class Registry { public System.Collections.Generic.Dictionary<string, Item> Map { get; set; } }", "partial class Registry");
 
-		Assert.Contains("clone.Map = this.Map.ToDictionary(kvp => kvp.Key, kvp => kvp.Value.DeepClone());", src);
+		Assert.Contains("Map = this.Map.ToDictionary(kvp => kvp.Key, kvp => kvp.Value.DeepClone()),", src);
 	}
 
 	[TestMethod]
@@ -114,7 +142,7 @@ public sealed class CloneableGeneratorDriverTests
 	[GenerateCloneable]
 	public partial class ItemArray { public Item[] Items { get; set; } }", "partial class ItemArray");
 
-		Assert.Contains("clone.Items = this.Items.Select(x => x.DeepClone()).ToArray();", src);
+		Assert.Contains("Items = this.Items.Select(x => x.DeepClone()).ToArray(),", src);
 	}
 
 	[TestMethod]
@@ -124,7 +152,7 @@ public sealed class CloneableGeneratorDriverTests
 	[GenerateCloneable]
 	public partial class IntArray { public int[] Data { get; set; } }", "partial class IntArray");
 
-		Assert.Contains("clone.Data = (int[])this.Data.Clone();", src);
+		Assert.Contains("Data = (int[])this.Data.Clone(),", src);
 	}
 
 	[TestMethod]
@@ -134,7 +162,7 @@ public sealed class CloneableGeneratorDriverTests
 	[GenerateCloneable]
 	public partial class ImmHolder { public System.Collections.Immutable.ImmutableArray<int> Values { get; set; } }", "partial class ImmHolder");
 
-		Assert.Contains("clone.Values = this.Values;", src);
+		Assert.Contains("Values = this.Values,", src);
 	}
 
 	[TestMethod]
@@ -144,7 +172,7 @@ public sealed class CloneableGeneratorDriverTests
 	[GenerateCloneable]
 	public partial class RoHolder { public System.Collections.Generic.IReadOnlyList<Item> Items { get; set; } }", "partial class RoHolder");
 
-		Assert.Contains("clone.Items = this.Items.Select(x => x.DeepClone()).ToList().AsReadOnly();", src);
+		Assert.Contains("Items = this.Items.Select(x => x.DeepClone()).ToList().AsReadOnly(),", src);
 	}
 
 	[TestMethod]
@@ -154,7 +182,7 @@ public sealed class CloneableGeneratorDriverTests
 	[GenerateCloneable]
 	public partial class Parent { public Item Child { get; set; } }", "partial class Parent");
 
-		Assert.Contains("clone.Child = this.Child?.DeepClone();", src);
+		Assert.Contains("Child = this.Child?.DeepClone(),", src);
 	}
 
 	[TestMethod]
@@ -164,8 +192,8 @@ public sealed class CloneableGeneratorDriverTests
 	[GenerateCloneable(""Secret"")]
 	public partial class Secured { public int Id { get; set; } public int Secret { get; set; } }", "partial class Secured");
 
-		Assert.Contains("clone.Id = this.Id;", src);
-		Assert.DoesNotContain("clone.Secret", src);
+		Assert.Contains("Id = this.Id,", src);
+		Assert.DoesNotContain("Secret =", src);
 	}
 
 	private static string Generate(string members, string marker)
