@@ -43,7 +43,7 @@ updates:
       time: "02:00"
       timezone: "Europe/Berlin"
     assignees: ["BoBoBaSs84"]
-    labels: ["dependencies", "github_actions"]
+    labels: ["dependencies", "github-actions"]
     commit-message:
       prefix: "ci(deps)"
     groups:

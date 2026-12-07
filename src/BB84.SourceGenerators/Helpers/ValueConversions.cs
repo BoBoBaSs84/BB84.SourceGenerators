@@ -102,13 +102,13 @@ internal static class ValueConversions
 
 	/// <summary>
 	/// Determines whether the generated extensions class of the enum can be called: the enum is declared in
-	/// source of the same compilation, public, not nested, not in the global namespace and has members.
+	/// source of the same compilation, not nested, not in the global namespace and has members. A top-level enum is
+	/// public or internal; its extensions class has the same accessibility.
 	/// </summary>
 	/// <param name="enumType">The enum type.</param>
 	/// <returns><see langword="true"/> if the extensions can be used; otherwise, <see langword="false"/>.</returns>
 	private static bool SupportsEnumeratorExtensions(ITypeSymbol enumType)
 		=> enumType.Locations.Any(static location => location.IsInSource)
-			&& enumType.DeclaredAccessibility == Accessibility.Public
 			&& enumType.ContainingType is null
 			&& enumType.ContainingNamespace is { IsGlobalNamespace: false }
 			&& enumType.GetMembers().OfType<IFieldSymbol>().Any();
