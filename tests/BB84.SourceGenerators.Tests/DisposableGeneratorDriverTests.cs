@@ -208,6 +208,69 @@ namespace TestNamespace
 	}
 
 	[TestMethod]
+	public void FieldsInOtherPartialPartsShouldBeDisposed()
+	{
+		const string source = @"
+using BB84.SourceGenerators.Attributes;
+
+namespace TestNamespace
+{
+	[GenerateDisposable]
+	public partial class SplitModel
+	{
+	}
+
+	public sealed partial class SplitModel
+	{
+		[DisposeResource]
+		private readonly System.IDisposable _stream;
+	}
+}";
+		(ImmutableArray<Diagnostic> diagnostics, string[] generated) = RunGenerator(source);
+
+		Assert.IsEmpty(diagnostics.Where(d => d.Severity == DiagnosticSeverity.Error));
+		string src = generated.First(s => s.Contains("partial class SplitModel"));
+		Assert.Contains("_stream?.Dispose();", src);
+		Assert.Contains("private void Dispose(bool disposing)", src);
+		Assert.DoesNotContain("protected virtual", src);
+	}
+
+	[TestMethod]
+	public void QualifiedAliasedNegativeAndConstantOrdersShouldBeRecognized()
+	{
+		const string source = @"
+using DR = BB84.SourceGenerators.Attributes.DisposeResourceAttribute;
+
+namespace TestNamespace
+{
+	[BB84.SourceGenerators.Attributes.GenerateDisposable]
+	public partial class OrderModel
+	{
+		private const int Late = 5;
+
+		[BB84.SourceGenerators.Attributes.DisposeResource]
+		private readonly System.IDisposable _qualified;
+		[DR(Late)]
+		private readonly System.IDisposable _constant;
+		[DR(-1)]
+		private readonly System.IDisposable _negative;
+		[DR]
+		private readonly System.IDisposable @event;
+	}
+}";
+		(ImmutableArray<Diagnostic> diagnostics, string[] generated) = RunGenerator(source);
+
+		Assert.IsEmpty(diagnostics.Where(d => d.Severity == DiagnosticSeverity.Error));
+		string src = generated.First(s => s.Contains("partial class OrderModel"));
+		int negative = src.IndexOf("_negative?.Dispose();", StringComparison.Ordinal);
+		int constant = src.IndexOf("_constant?.Dispose();", StringComparison.Ordinal);
+		int qualified = src.IndexOf("_qualified?.Dispose();", StringComparison.Ordinal);
+		int keyword = src.IndexOf("@event?.Dispose();", StringComparison.Ordinal);
+		Assert.IsTrue(negative >= 0 && constant > negative && qualified > constant && keyword > qualified,
+			$"Expected order negative < constant < qualified < @event, got {negative}/{constant}/{qualified}/{keyword}");
+	}
+
+	[TestMethod]
 	public void NestedClassShouldWrapOuterPartialClasses()
 	{
 		const string source = @"

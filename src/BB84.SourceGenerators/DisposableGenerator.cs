@@ -51,9 +51,7 @@ public sealed class DisposableGenerator : IIncrementalGenerator
 			generateAsync = false;
 		}
 
-		bool isSealed = classDeclaration.Modifiers.Any(SyntaxKind.SealedKeyword);
-
-		DisposableRequest request = new(type, generateFinalizer, generateAsync, isSealed, GetDisposableFields(classDeclaration).ToEquatableArray());
+		DisposableRequest request = new(type, generateFinalizer, generateAsync, classSymbol.IsSealed, GetDisposableFields(classSymbol).ToEquatableArray());
 
 		return new GeneratorResult<DisposableRequest>(request, diagnostics);
 	}
@@ -103,67 +101,32 @@ public sealed class DisposableGenerator : IIncrementalGenerator
 	private static bool GetGenerateAsync(INamedTypeSymbol namedTypeSymbol)
 		=> AttributeHelpers.GetConstructorArgument(namedTypeSymbol, AttributeNames.MetadataName, 1, false);
 
-	private static ImmutableArray<(string FieldName, int Order, int SourceIndex)> GetDisposableFields(ClassDeclarationSyntax classDeclaration)
+	private static ImmutableArray<(string FieldName, int Order, int SourceIndex)> GetDisposableFields(INamedTypeSymbol classSymbol)
 	{
 		List<(string FieldName, int Order, int SourceIndex)> fields = [];
 		int sourceIndex = 0;
 
-		foreach (MemberDeclarationSyntax member in classDeclaration.Members)
+		// Members of all partial parts, in declaration order; attributes resolved semantically.
+		foreach (IFieldSymbol field in classSymbol.GetMembers().OfType<IFieldSymbol>())
 		{
-			if (member is not FieldDeclarationSyntax fieldDeclaration)
+			if (field.IsImplicitlyDeclared || AttributeHelpers.GetAttribute(field, DisposeResourceAttributeNames.MetadataName) is not AttributeData attribute)
 				continue;
 
-			int order = GetDisposeResourceOrder(fieldDeclaration);
-
-			if (order < 0)
-			{
-				sourceIndex++;
-				continue;
-			}
-
-			foreach (VariableDeclaratorSyntax variable in fieldDeclaration.Declaration.Variables)
-			{
-				fields.Add((variable.Identifier.Text, order, sourceIndex));
-				sourceIndex++;
-			}
+			int order = AttributeHelpers.GetConstructorArgument(attribute, 0, 0);
+			string name = SyntaxFacts.GetKeywordKind(field.Name) != SyntaxKind.None ? $"@{field.Name}" : field.Name;
+			fields.Add((name, order, sourceIndex++));
 		}
 
 		// Non-zero orders first (ascending), then zero-order fields in source order
 		fields.Sort((a, b) =>
 		{
-			return a.Order != 0 && b.Order != 0
-				? a.Order.CompareTo(b.Order)
-				: a.Order != 0 ? -1 : b.Order != 0 ? 1 : a.SourceIndex.CompareTo(b.SourceIndex);
+			int result = (a.Order == 0).CompareTo(b.Order == 0);
+			if (result == 0)
+				result = a.Order.CompareTo(b.Order);
+			return result != 0 ? result : a.SourceIndex.CompareTo(b.SourceIndex);
 		});
 
 		return [.. fields];
-	}
-
-	/// <summary>
-	/// Returns the order value if the field has [DisposeResource], or -1 if not present.
-	/// </summary>
-	private static int GetDisposeResourceOrder(FieldDeclarationSyntax fieldDeclaration)
-	{
-		foreach (AttributeListSyntax attributeList in fieldDeclaration.AttributeLists)
-		{
-			foreach (AttributeSyntax attribute in attributeList.Attributes)
-			{
-				string name = attribute.Name.ToString();
-
-				if (name != DisposeResourceAttributeNames.ShortName && name != DisposeResourceAttributeNames.TypeName)
-					continue;
-
-				if (attribute.ArgumentList is null || attribute.ArgumentList.Arguments.Count == 0)
-					return 0;
-
-				AttributeArgumentSyntax firstArg = attribute.ArgumentList.Arguments[0];
-				string argText = firstArg.Expression.ToString();
-
-				return int.TryParse(argText, out int order) ? order : 0;
-			}
-		}
-
-		return -1;
 	}
 
 	private static void AppendClassStart(SourceBuilder sb, string className, string accessibility, bool generateAsync)
