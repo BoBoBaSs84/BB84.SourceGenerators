@@ -17,8 +17,8 @@ namespace TestNamespace
     /// <inheritdoc cref="TestNamespace.Store.Items"/>
     public System.Collections.Generic.List<string> Items { get => TestNamespace.Store.Items; }
     /// <inheritdoc/>
-    public T Echo(T value)
-      => TestNamespace.Store.Echo(value);
+    public T Echo<T>(T value) where T : class
+      => TestNamespace.Store.Echo<T>(value);
     /// <inheritdoc/>
     public string? Find(string? key)
       => TestNamespace.Store.Find(key);
