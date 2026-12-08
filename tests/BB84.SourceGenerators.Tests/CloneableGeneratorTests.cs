@@ -225,6 +225,27 @@ public sealed class CloneableGeneratorTests
 	}
 
 	[TestMethod]
+	public void DeepCloneShouldPreserveDictionaryComparer()
+	{
+		CloneableCollectionModel original = new()
+		{
+			Id = 1,
+			Scores = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase) { ["Key"] = 1 },
+			NestedMap = new Dictionary<string, CloneableNestedModel>(StringComparer.OrdinalIgnoreCase)
+			{
+				["Key"] = new() { Value = "nested" }
+			}
+		};
+
+		CloneableCollectionModel clone = original.DeepClone();
+
+		Assert.AreSame(StringComparer.OrdinalIgnoreCase, clone.Scores!.Comparer);
+		Assert.IsTrue(clone.Scores.ContainsKey("key"));
+		Assert.AreSame(StringComparer.OrdinalIgnoreCase, clone.NestedMap!.Comparer);
+		Assert.IsTrue(clone.NestedMap.ContainsKey("key"));
+	}
+
+	[TestMethod]
 	public void DeepCloneShouldDeepCopyArray()
 	{
 		CloneableCollectionModel original = new()

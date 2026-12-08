@@ -40,7 +40,7 @@ Generates `Clone()` and `DeepClone()` methods for classes and structs, implement
 The following collection types are automatically deep copied during `DeepClone()`:
 
 - `List<T>` — creates a new list; if `T` is marked with `[GenerateCloneable]`, elements are recursively deep cloned
-- `Dictionary<TKey, TValue>` — creates a new dictionary; if `TValue` is marked with `[GenerateCloneable]`, values are recursively deep cloned
+- `Dictionary<TKey, TValue>` — creates a new dictionary with the source dictionary's `Comparer`; if `TValue` is marked with `[GenerateCloneable]`, values are recursively deep cloned
 - `T[]` (arrays) — creates a new array copy; if `T` is marked with `[GenerateCloneable]`, elements are recursively deep cloned
 - `ImmutableArray<T>` — value type, copied directly; if `T` is marked with `[GenerateCloneable]`, elements are recursively deep cloned into a new `ImmutableArray<T>`
 - `ReadOnlyCollection<T>`, `IReadOnlyList<T>`, `IReadOnlyCollection<T>` — creates a new read-only collection; if `T` is marked with `[GenerateCloneable]`, elements are recursively deep cloned

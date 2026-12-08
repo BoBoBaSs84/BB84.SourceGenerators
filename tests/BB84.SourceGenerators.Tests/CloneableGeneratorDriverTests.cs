@@ -132,7 +132,7 @@ public sealed class CloneableGeneratorDriverTests
 	[GenerateCloneable]
 	public partial class Registry { public System.Collections.Generic.Dictionary<string, Item> Map { get; set; } }", "partial class Registry");
 
-		Assert.Contains("Map = this.Map.ToDictionary(kvp => kvp.Key, kvp => kvp.Value.DeepClone()),", src);
+		Assert.Contains("Map = this.Map.ToDictionary(kvp => kvp.Key, kvp => kvp.Value.DeepClone(), this.Map.Comparer),", src);
 	}
 
 	[TestMethod]

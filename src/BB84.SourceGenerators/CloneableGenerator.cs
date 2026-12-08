@@ -190,41 +190,42 @@ public sealed class CloneableGenerator : IIncrementalGenerator
 		bool nullAware = rule.SupportsNullable && property.IsNullable;
 
 		return rule.IsCloneable(property)
-			? $"{src}{(nullAware ? "?" : string.Empty)}{rule.CloneSuffix}"
+			? $"{src}{(nullAware ? "?" : string.Empty)}{rule.CloneSuffix(src)}"
 			: nullAware
 				? $"{src} is not null ? {rule.Copy(property, src)} : null"
 				: rule.Copy(property, src);
 	}
 
 	private static readonly DeepCloneRule DefaultDeepCloneRule =
-		new(static p => p.IsCloneable, "?.DeepClone()", static (_, src) => src, SupportsNullable: false);
+		new(static p => p.IsCloneable, static _ => "?.DeepClone()", static (_, src) => src, SupportsNullable: false);
 
 	private static readonly Dictionary<CollectionKind, DeepCloneRule> DeepCloneRules = new()
 	{
 		[CollectionKind.List] = new(
 			static p => p.IsElementCloneable,
-			".Select(x => x.DeepClone()).ToList()",
+			static _ => ".Select(x => x.DeepClone()).ToList()",
 			static (p, src) => $"new List<{p.ElementTypeName}>({src})",
 			SupportsNullable: true),
 		[CollectionKind.Dictionary] = new(
 			static p => p.IsDictionaryValueCloneable,
-			".ToDictionary(kvp => kvp.Key, kvp => kvp.Value.DeepClone())",
-			static (p, src) => $"new Dictionary<{p.ElementTypeName}, {p.DictionaryValueTypeName}>({src})",
+			// pass the comparer so the clone keeps the original key semantics
+			static src => $".ToDictionary(kvp => kvp.Key, kvp => kvp.Value.DeepClone(), {src}.Comparer)",
+			static (p, src) => $"new Dictionary<{p.ElementTypeName}, {p.DictionaryValueTypeName}>({src}, {src}.Comparer)",
 			SupportsNullable: true),
 		[CollectionKind.Array] = new(
 			static p => p.IsElementCloneable,
-			".Select(x => x.DeepClone()).ToArray()",
+			static _ => ".Select(x => x.DeepClone()).ToArray()",
 			static (p, src) => $"({p.TypeName}){src}.Clone()",
 			SupportsNullable: true),
 		// ImmutableArray is a value type; shallow copy is fine for non-cloneable elements
 		[CollectionKind.ImmutableArray] = new(
 			static p => p.IsElementCloneable,
-			".Select(x => x.DeepClone()).ToImmutableArray()",
+			static _ => ".Select(x => x.DeepClone()).ToImmutableArray()",
 			static (_, src) => src,
 			SupportsNullable: false),
 		[CollectionKind.ReadOnlyCollection] = new(
 			static p => p.IsElementCloneable,
-			".Select(x => x.DeepClone()).ToList().AsReadOnly()",
+			static _ => ".Select(x => x.DeepClone()).ToList().AsReadOnly()",
 			static (p, src) => $"new List<{p.ElementTypeName}>({src}).AsReadOnly()",
 			SupportsNullable: true),
 	};
@@ -242,12 +243,12 @@ public sealed class CloneableGenerator : IIncrementalGenerator
 	/// Describes how a property of a given collection kind is deep cloned.
 	/// </summary>
 	/// <param name="IsCloneable">Determines whether the property's elements (or the property itself) are deep cloned.</param>
-	/// <param name="CloneSuffix">The expression appended to the source to deep clone it.</param>
+	/// <param name="CloneSuffix">Builds the expression appended to the source expression to deep clone it.</param>
 	/// <param name="Copy">Builds the copy expression from the property and the source expression when not deep cloned.</param>
 	/// <param name="SupportsNullable">Indicates whether nullable properties are guarded against <see langword="null"/>.</param>
 	private sealed record DeepCloneRule(
 		Func<PropertyDescriptor, bool> IsCloneable,
-		string CloneSuffix,
+		Func<string, string> CloneSuffix,
 		Func<PropertyDescriptor, string, string> Copy,
 		bool SupportsNullable);
 }
