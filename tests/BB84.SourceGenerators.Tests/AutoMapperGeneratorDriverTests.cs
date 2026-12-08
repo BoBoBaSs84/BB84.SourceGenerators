@@ -336,6 +336,64 @@ namespace Mapping
 	}
 
 	[TestMethod]
+	public void OverloadedMapMethodsShouldGenerateEachMapper()
+	{
+		string source = @"
+using BB84.SourceGenerators.Attributes;
+
+namespace Sales
+{
+	public class Order { public int Id { get; set; } }
+}
+
+namespace Archive
+{
+	public class Order { public int Id { get; set; } }
+}
+
+namespace TestNamespace
+{
+	public class Customer { public string Name { get; set; } }
+	public class OrderDto { public int Id { get; set; } }
+	public class CustomerDto { public string Name { get; set; } }
+
+	public partial class Mapper
+	{
+		[GenerateAutoMapper]
+		public partial OrderDto Map(Sales.Order source);
+
+		[GenerateAutoMapper]
+		public partial OrderDto Map(Archive.Order source);
+
+		[GenerateAutoMapper]
+		public partial CustomerDto Map(Customer source);
+	}
+}";
+
+		SyntaxTree syntaxTree = CSharpSyntaxTree.ParseText(source);
+		CSharpCompilation compilation = CSharpCompilation.Create(
+			assemblyName: "OverloadTestAssembly",
+			syntaxTrees: [syntaxTree],
+			references: References,
+			options: new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary));
+
+		GeneratorDriver driver = CSharpGeneratorDriver.Create(new AttributeSourceGenerator(), new AutoMapperGenerator());
+		driver = driver.RunGeneratorsAndUpdateCompilation(compilation, out Compilation outputCompilation, out ImmutableArray<Diagnostic> diagnostics);
+
+		Assert.IsEmpty(diagnostics.Where(d => d.Severity >= DiagnosticSeverity.Warning), string.Join("\n", diagnostics));
+		ImmutableArray<Diagnostic> errors = [.. outputCompilation.GetDiagnostics().Where(d => d.Severity == DiagnosticSeverity.Error)];
+		Assert.IsEmpty(errors, string.Join("\n", errors.Select(e => e.ToString())));
+
+		string[] hintNames = [.. driver.GetRunResult().GeneratedTrees.Select(t => Path.GetFileName(t.FilePath)).Where(n => n.EndsWith(".AutoMapper.g.cs", StringComparison.Ordinal))];
+		CollectionAssert.AreEquivalent(new[]
+		{
+			"TestNamespace.Mapper.Map.Sales.Order.AutoMapper.g.cs",
+			"TestNamespace.Mapper.Map.Archive.Order.AutoMapper.g.cs",
+			"TestNamespace.Mapper.Map.TestNamespace.Customer.AutoMapper.g.cs",
+		}, hintNames);
+	}
+
+	[TestMethod]
 	public void GeneratedCodeShouldCompileSuccessfully()
 	{
 		string source = @"

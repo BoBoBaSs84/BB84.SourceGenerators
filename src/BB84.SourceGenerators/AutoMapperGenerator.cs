@@ -256,8 +256,22 @@ public sealed class AutoMapperGenerator : IIncrementalGenerator
 		sb.CloseOuterClasses(request.OuterClasses);
 		sb.CloseNamespace();
 
-		string hintName = GeneratorHelpers.BuildHintName(request.Namespace, request.OuterClasses, $"{request.ContainingTypeName}.{request.MethodName}", "AutoMapper");
+		// Overloads share containing type and method name, so the source type keeps the hint name unique.
+		string hintName = GeneratorHelpers.BuildHintName(request.Namespace, request.OuterClasses, $"{request.ContainingTypeName}.{request.MethodName}.{ToHintNamePart(request.SourceTypeFullName)}", "AutoMapper");
 
 		context.AddSource(hintName, sb.ToString());
+	}
+
+	private static string ToHintNamePart(string typeName)
+	{
+		char[] chars = typeName.Replace("global::", string.Empty).ToCharArray();
+
+		for (int i = 0; i < chars.Length; i++)
+		{
+			if (!char.IsLetterOrDigit(chars[i]) && chars[i] is not '.' and not '_')
+				chars[i] = '_';
+		}
+
+		return new string(chars);
 	}
 }
