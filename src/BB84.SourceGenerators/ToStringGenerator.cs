@@ -165,7 +165,7 @@ public sealed class ToStringGenerator : IIncrementalGenerator
 		sb.AppendSummary("Appends this record's generated member values to <paramref name=\"builder\"/>.");
 		sb.AppendLine("/// <param name=\"builder\">The builder to append formatted member values to.</param>");
 		sb.AppendLine("/// <returns><see langword=\"true\"/> if any members were appended; otherwise, <see langword=\"false\"/>.</returns>");
-		sb.AppendLine($"{modifier} bool PrintMembers({TypeNames.StringBuilder} builder)");
+		sb.AppendLine($"{modifier} bool PrintMembers({GlobalTypeNames.StringBuilder} builder)");
 		sb.OpenBrace();
 		AppendPrintMembersBody(sb, properties, collectionFormat, separator, nullPlaceholder, printMembersIsOverride);
 		sb.CloseBrace();
@@ -213,7 +213,7 @@ public sealed class ToStringGenerator : IIncrementalGenerator
 		Dictionary<string, string> localNames = AppendCollectionLocals(sb, properties, collectionFormat);
 
 		string escapedSeparator = GeneratorHelpers.EscapeString(separator);
-		sb.AppendLine($"{TypeNames.StringBuilder} sb = new();");
+		sb.AppendLine($"{GlobalTypeNames.StringBuilder} sb = new();");
 		sb.AppendLine($"sb.Append(\"{className} {{ \");");
 
 		for (int i = 0; i < properties.Length; i++)

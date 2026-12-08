@@ -22,7 +22,7 @@ namespace TestNamespace
     /// <inheritdoc/>
     public string ToString(string? format, IFormatProvider? formatProvider)
     {
-      System.Text.StringBuilder sb = new();
+      global::System.Text.StringBuilder sb = new();
       sb.Append("FormattableRecordModel { ");
       sb.Append($"{nameof(Value)} = ");
       sb.Append(Value.ToString(format, formatProvider));

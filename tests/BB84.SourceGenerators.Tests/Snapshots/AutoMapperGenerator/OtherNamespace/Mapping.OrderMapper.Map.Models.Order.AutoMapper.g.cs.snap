@@ -13,9 +13,9 @@ namespace Mapping
 {
   public partial class OrderMapper
   {
-    public partial Models.OrderDto Map(Models.Order source)
+    public partial global::Models.OrderDto Map(global::Models.Order source)
     {
-      return new Models.OrderDto
+      return new global::Models.OrderDto
       {
         Id = source.Id,
       };

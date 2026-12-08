@@ -16,9 +16,9 @@ namespace BB84.SourceGenerators.Attributes
     /// The generated builder provides a fluent API with <c>With{PropertyName}(value)</c> methods
     /// for each public settable property and a <c>Build()</c> method that creates the instance.
     /// </summary>
-    [System.AttributeUsage(System.AttributeTargets.Class | System.AttributeTargets.Struct, Inherited = false, AllowMultiple = false)]
-    [System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
-    internal sealed class GenerateBuilderAttribute : System.Attribute
+    [global::System.AttributeUsage(global::System.AttributeTargets.Class | global::System.AttributeTargets.Struct, Inherited = false, AllowMultiple = false)]
+    [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
+    internal sealed class GenerateBuilderAttribute : global::System.Attribute
     {
     }
 }

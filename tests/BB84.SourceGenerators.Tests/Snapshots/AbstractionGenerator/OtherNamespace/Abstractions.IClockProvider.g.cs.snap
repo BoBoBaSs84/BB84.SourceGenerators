@@ -12,9 +12,9 @@ namespace Abstractions
 {
   public partial interface IClockProvider
   {
-    /// <inheritdoc cref="TestNamespace.Clock.Ticks"/>
+    /// <inheritdoc cref="global::TestNamespace.Clock.Ticks"/>
     long Ticks { get; set; }
-    /// <inheritdoc cref="TestNamespace.Clock.Now()"/>
+    /// <inheritdoc cref="global::TestNamespace.Clock.Now()"/>
     long Now();
   }
 }

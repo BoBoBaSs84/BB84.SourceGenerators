@@ -12,17 +12,17 @@ namespace TestNamespace
 {
   public partial interface IModifiersProvider
   {
-    /// <inheritdoc cref="TestNamespace.Modifiers.TryParse(string, out int)"/>
+    /// <inheritdoc cref="global::TestNamespace.Modifiers.TryParse(string, out int)"/>
     bool TryParse(string text, out int result);
-    /// <inheritdoc cref="TestNamespace.Modifiers.Sum(int[])"/>
+    /// <inheritdoc cref="global::TestNamespace.Modifiers.Sum(int[])"/>
     int Sum(params int[] values);
-    /// <inheritdoc cref="TestNamespace.Modifiers.ByRef(ref int)"/>
+    /// <inheritdoc cref="global::TestNamespace.Modifiers.ByRef(ref int)"/>
     void ByRef(ref int x);
-    /// <inheritdoc cref="TestNamespace.Modifiers.ByIn(int)"/>
+    /// <inheritdoc cref="global::TestNamespace.Modifiers.ByIn(int)"/>
     void ByIn(in int x);
-    /// <inheritdoc cref="TestNamespace.Modifiers.ByRefReadOnly(int)"/>
+    /// <inheritdoc cref="global::TestNamespace.Modifiers.ByRefReadOnly(int)"/>
     void ByRefReadOnly(int x);
-    /// <inheritdoc cref="TestNamespace.Modifiers.Defaulted(int, string)"/>
+    /// <inheritdoc cref="global::TestNamespace.Modifiers.Defaulted(int, string)"/>
     int Defaulted(int value, string name);
   }
 }

@@ -21,7 +21,7 @@ namespace TestNamespace
       public override string ToString()
       {
         string tags = Tags == null ? "null" : "Count = " + Tags.Count;
-        System.Text.StringBuilder sb = new();
+        global::System.Text.StringBuilder sb = new();
         sb.Append("Inner { ");
         sb.Append($"{nameof(Name)} = ");
         sb.Append((Name?.ToString() ?? "<null>"));

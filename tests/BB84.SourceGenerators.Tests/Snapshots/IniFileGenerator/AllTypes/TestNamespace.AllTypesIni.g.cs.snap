@@ -70,13 +70,13 @@ namespace TestNamespace
           else if (string.Equals(key, "DecimalValue", StringComparison.OrdinalIgnoreCase))
             result.AllTypes.DecimalValue = decimal.Parse(value, NumberStyles.Number, CultureInfo.InvariantCulture);
           else if (string.Equals(key, "DateTimeValue", StringComparison.OrdinalIgnoreCase))
-            result.AllTypes.DateTimeValue = DateTime.Parse(value, CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind);
+            result.AllTypes.DateTimeValue = global::System.DateTime.Parse(value, CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind);
           else if (string.Equals(key, "GuidValue", StringComparison.OrdinalIgnoreCase))
-            result.AllTypes.GuidValue = Guid.Parse(value);
+            result.AllTypes.GuidValue = global::System.Guid.Parse(value);
           else if (string.Equals(key, "TimeSpanValue", StringComparison.OrdinalIgnoreCase))
-            result.AllTypes.TimeSpanValue = TimeSpan.Parse(value, CultureInfo.InvariantCulture);
+            result.AllTypes.TimeSpanValue = global::System.TimeSpan.Parse(value, CultureInfo.InvariantCulture);
           else if (string.Equals(key, "DateTimeOffsetValue", StringComparison.OrdinalIgnoreCase))
-            result.AllTypes.DateTimeOffsetValue = DateTimeOffset.Parse(value, CultureInfo.InvariantCulture, DateTimeStyles.None);
+            result.AllTypes.DateTimeOffsetValue = global::System.DateTimeOffset.Parse(value, CultureInfo.InvariantCulture, DateTimeStyles.None);
         }
 
       }

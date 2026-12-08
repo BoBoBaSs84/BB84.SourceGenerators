@@ -16,14 +16,14 @@ namespace TestNamespace
   {
     private partial class InnerDecorator
     {
-      private readonly IService _inner;
+      private readonly global::TestNamespace.IService _inner;
 
       /// <summary>
       /// Initializes a new instance of the <see cref="InnerDecorator"/> class,
       /// wrapping the specified <paramref name="inner"/> instance.
       /// </summary>
-      /// <param name="inner">The inner <see cref="IService"/> instance to decorate.</param>
-      public InnerDecorator(IService inner)
+      /// <param name="inner">The inner <see cref="global::TestNamespace.IService"/> instance to decorate.</param>
+      public InnerDecorator(global::TestNamespace.IService inner)
       {
         _inner = inner ?? throw new ArgumentNullException(nameof(inner));
       }

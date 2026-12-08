@@ -56,9 +56,9 @@ namespace TestNamespace
         if (string.Equals(currentSection, "App", StringComparison.OrdinalIgnoreCase))
         {
           if (string.Equals(key, "Level", StringComparison.OrdinalIgnoreCase))
-            result.App.Level = (TestNamespace.LogLevel)Enum.Parse(typeof(TestNamespace.LogLevel), value);
+            result.App.Level = (global::TestNamespace.LogLevel)Enum.Parse(typeof(global::TestNamespace.LogLevel), value);
           else if (string.Equals(key, "Perms", StringComparison.OrdinalIgnoreCase))
-            result.App.Perms = (TestNamespace.Permissions)value.Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries).Select(flag => (TestNamespace.Permissions)Enum.Parse(typeof(TestNamespace.Permissions), flag)).Aggregate(0, (current, flag) => current | (int)flag);
+            result.App.Perms = (global::TestNamespace.Permissions)value.Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries).Select(flag => (global::TestNamespace.Permissions)Enum.Parse(typeof(global::TestNamespace.Permissions), flag)).Aggregate(0, (current, flag) => current | (int)flag);
         }
 
       }
@@ -98,7 +98,7 @@ namespace TestNamespace
 
       sb.AppendLine("[App]");
       sb.AppendLine("Level=" + instance.App.Level.ToString());
-      sb.AppendLine("Perms=" + string.Join(" ", Enum.GetValues(typeof(TestNamespace.Permissions)).Cast<TestNamespace.Permissions>().Where(flag => flag != 0 && instance.App.Perms.HasFlag(flag)).Select(flag => flag.ToString())));
+      sb.AppendLine("Perms=" + string.Join(" ", Enum.GetValues(typeof(global::TestNamespace.Permissions)).Cast<global::TestNamespace.Permissions>().Where(flag => flag != 0 && instance.App.Perms.HasFlag(flag)).Select(flag => flag.ToString())));
 
       return sb.ToString();
     }

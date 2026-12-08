@@ -21,8 +21,8 @@ namespace TestNamespace
     /// <inheritdoc/>
     public bool Equals(Point other)
     {
-      return System.Collections.Generic.EqualityComparer<int>.Default.Equals(X, other.X)
-        && System.Collections.Generic.EqualityComparer<string>.Default.Equals(Label, other.Label)
+      return global::System.Collections.Generic.EqualityComparer<int>.Default.Equals(X, other.X)
+        && global::System.Collections.Generic.EqualityComparer<string>.Default.Equals(Label, other.Label)
         && CollectionEquals(Values, other.Values);
     }
 
@@ -51,16 +51,16 @@ namespace TestNamespace
     public static bool operator !=(Point left, Point right)
       => !left.Equals(right);
 
-    private static bool CollectionEquals<T>(System.Collections.Generic.IEnumerable<T>? left, System.Collections.Generic.IEnumerable<T>? right)
+    private static bool CollectionEquals<T>(global::System.Collections.Generic.IEnumerable<T>? left, global::System.Collections.Generic.IEnumerable<T>? right)
     {
       if (ReferenceEquals(left, right))
         return true;
       if (left is null || right is null)
         return false;
-      return System.Linq.Enumerable.SequenceEqual(left, right);
+      return global::System.Linq.Enumerable.SequenceEqual(left, right);
     }
 
-    private static int CollectionHashCode<T>(System.Collections.Generic.IEnumerable<T>? sequence)
+    private static int CollectionHashCode<T>(global::System.Collections.Generic.IEnumerable<T>? sequence)
     {
       if (sequence is null)
         return 0;

@@ -17,13 +17,13 @@ namespace BB84.SourceGenerators.Attributes
     /// compile time and emits a <c>Create(string key)</c> method that maps keys to concrete types.
     /// </summary>
     /// <param name = "interfaceType">The interface type whose implementations should be discovered.</param>
-    [System.AttributeUsage(System.AttributeTargets.Class, Inherited = false, AllowMultiple = false)]
-    [System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
-    internal sealed class GenerateFactoryAttribute(System.Type interfaceType) : System.Attribute
+    [global::System.AttributeUsage(global::System.AttributeTargets.Class, Inherited = false, AllowMultiple = false)]
+    [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
+    internal sealed class GenerateFactoryAttribute(global::System.Type interfaceType) : global::System.Attribute
     {
         /// <summary>
         /// Gets the interface type whose implementations are discovered at compile time.
         /// </summary>
-        public System.Type InterfaceType => interfaceType;
+        public global::System.Type InterfaceType => interfaceType;
     }
 }

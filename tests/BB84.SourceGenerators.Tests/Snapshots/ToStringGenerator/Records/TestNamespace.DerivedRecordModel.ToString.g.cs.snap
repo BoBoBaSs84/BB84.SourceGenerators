@@ -20,7 +20,7 @@ namespace TestNamespace
     /// </summary>
     /// <param name="builder">The builder to append formatted member values to.</param>
     /// <returns><see langword="true"/> if any members were appended; otherwise, <see langword="false"/>.</returns>
-    protected override bool PrintMembers(System.Text.StringBuilder builder)
+    protected override bool PrintMembers(global::System.Text.StringBuilder builder)
     {
       bool appended = base.PrintMembers(builder);
       if (appended)

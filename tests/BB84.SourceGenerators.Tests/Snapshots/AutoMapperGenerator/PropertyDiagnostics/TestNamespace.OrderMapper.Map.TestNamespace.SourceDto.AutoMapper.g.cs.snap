@@ -13,9 +13,9 @@ namespace TestNamespace
 {
   public partial class OrderMapper
   {
-    public partial TestNamespace.TargetModel Map(TestNamespace.SourceDto source)
+    public partial global::TestNamespace.TargetModel Map(global::TestNamespace.SourceDto source)
     {
-      return new TestNamespace.TargetModel
+      return new global::TestNamespace.TargetModel
       {
       };
     }

@@ -16,9 +16,9 @@ namespace BB84.SourceGenerators.Attributes
     /// The source generator inspects the method's parameter type (source) and return type (target) at compile time
     /// and emits property-to-property mapping code, eliminating runtime reflection entirely.
     /// </summary>
-    [System.AttributeUsage(System.AttributeTargets.Method, Inherited = false, AllowMultiple = false)]
-    [System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
-    internal sealed class GenerateAutoMapperAttribute : System.Attribute
+    [global::System.AttributeUsage(global::System.AttributeTargets.Method, Inherited = false, AllowMultiple = false)]
+    [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
+    internal sealed class GenerateAutoMapperAttribute : global::System.Attribute
     {
     }
 }

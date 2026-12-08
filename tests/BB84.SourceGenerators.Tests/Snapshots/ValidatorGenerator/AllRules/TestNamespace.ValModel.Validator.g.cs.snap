@@ -47,28 +47,28 @@ namespace TestNamespace
         errors[nameof(OtherEmail)].Add("The field OtherEmail must match the regular expression '^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$'.");
       }
 
-      if (CompanyEmail != null && !new EmailAddressAttribute().IsValid(CompanyEmail))
+      if (CompanyEmail != null && !new global::System.ComponentModel.DataAnnotations.EmailAddressAttribute().IsValid(CompanyEmail))
       {
         if (!errors.ContainsKey(nameof(CompanyEmail)))
           errors[nameof(CompanyEmail)] = new List<string>();
         errors[nameof(CompanyEmail)].Add("The CompanyEmail field is not a valid e-mail address.");
       }
 
-      if (Website != null && !new UrlAttribute().IsValid(Website))
+      if (Website != null && !new global::System.ComponentModel.DataAnnotations.UrlAttribute().IsValid(Website))
       {
         if (!errors.ContainsKey(nameof(Website)))
           errors[nameof(Website)] = new List<string>();
         errors[nameof(Website)].Add("The Website field is not a valid fully-qualified http, https, or ftp URL.");
       }
 
-      if (PhoneNumber != null && !new PhoneAttribute().IsValid(PhoneNumber))
+      if (PhoneNumber != null && !new global::System.ComponentModel.DataAnnotations.PhoneAttribute().IsValid(PhoneNumber))
       {
         if (!errors.ContainsKey(nameof(PhoneNumber)))
           errors[nameof(PhoneNumber)] = new List<string>();
         errors[nameof(PhoneNumber)].Add("The PhoneNumber field is not a valid phone number.");
       }
 
-      if (CC != null && !new CreditCardAttribute().IsValid(CC))
+      if (CC != null && !new global::System.ComponentModel.DataAnnotations.CreditCardAttribute().IsValid(CC))
       {
         if (!errors.ContainsKey(nameof(CC)))
           errors[nameof(CC)] = new List<string>();

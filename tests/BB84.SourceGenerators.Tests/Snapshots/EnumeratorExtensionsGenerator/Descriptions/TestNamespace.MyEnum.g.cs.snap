@@ -161,7 +161,7 @@ namespace TestNamespace
 
     /// <summary>
     /// Returns the description of the <see cref="MyEnum"/> enumeration if the
-    /// <see cref="System.ComponentModel.DescriptionAttribute"/> is applied to the
+    /// <see cref="global::System.ComponentModel.DescriptionAttribute"/> is applied to the
     /// enumeration value; otherwise, returns the name of the enumeration value.
     /// </summary>
     /// <param name="value">The enumeration value to get the description for.</param>

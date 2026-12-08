@@ -20,9 +20,9 @@ namespace BB84.SourceGenerators.Attributes
     /// for thread-safe lazy initialization. When <see langword="false"/>, a simple static readonly
     /// field is used instead.
     /// </param>
-    [System.AttributeUsage(System.AttributeTargets.Class, Inherited = false, AllowMultiple = false)]
-    [System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
-    internal sealed class GenerateSingletonAttribute(bool useLazy = true) : System.Attribute
+    [global::System.AttributeUsage(global::System.AttributeTargets.Class, Inherited = false, AllowMultiple = false)]
+    [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
+    internal sealed class GenerateSingletonAttribute(bool useLazy = true) : global::System.Attribute
     {
         /// <summary>
         /// Gets a value indicating whether the singleton should use <see cref = "Lazy{T}"/>

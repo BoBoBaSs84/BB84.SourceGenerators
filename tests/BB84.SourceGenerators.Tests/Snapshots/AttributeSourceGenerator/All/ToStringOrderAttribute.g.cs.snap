@@ -17,9 +17,9 @@ namespace BB84.SourceGenerators.Attributes
     /// unordered properties in their natural declaration order.
     /// </summary>
     /// <param name = "order">The sort position (lower values appear first).</param>
-    [System.AttributeUsage(System.AttributeTargets.Property, Inherited = false, AllowMultiple = false)]
-    [System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
-    internal sealed class ToStringOrderAttribute(int order) : System.Attribute
+    [global::System.AttributeUsage(global::System.AttributeTargets.Property, Inherited = false, AllowMultiple = false)]
+    [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
+    internal sealed class ToStringOrderAttribute(int order) : global::System.Attribute
     {
         /// <summary>
         /// Gets the sort position for this property in the generated <c>ToString()</c> output.

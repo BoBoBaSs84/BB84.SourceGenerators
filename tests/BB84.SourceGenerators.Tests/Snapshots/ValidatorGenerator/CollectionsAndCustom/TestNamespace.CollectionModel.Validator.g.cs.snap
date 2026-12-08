@@ -52,14 +52,14 @@ namespace TestNamespace
         errors[nameof(Required)].Add("The Required field is required.");
       }
 
-      if (!new TestNamespace.EvenAttribute().IsValid(Number))
+      if (!new global::TestNamespace.EvenAttribute().IsValid(Number))
       {
         if (!errors.ContainsKey(nameof(Number)))
           errors[nameof(Number)] = new List<string>();
         errors[nameof(Number)].Add("The field Number is invalid.");
       }
 
-      if (!new TestNamespace.EvenAttribute().IsValid(Other))
+      if (!new global::TestNamespace.EvenAttribute().IsValid(Other))
       {
         if (!errors.ContainsKey(nameof(Other)))
           errors[nameof(Other)] = new List<string>();

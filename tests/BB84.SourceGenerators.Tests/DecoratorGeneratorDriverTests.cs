@@ -55,7 +55,7 @@ namespace TestNamespace
 		Assert.Contains("virtual", generated);
 		Assert.Contains("GetValue()", generated);
 		Assert.Contains("Name", generated);
-		Assert.Contains("MyServiceDecorator(IMyService inner)", generated);
+		Assert.Contains("MyServiceDecorator(global::TestNamespace.IMyService inner)", generated);
 	}
 
 	[TestMethod]
@@ -198,9 +198,41 @@ namespace TestNamespace
 		Assert.IsEmpty(diagnostics.Where(d => d.Severity == DiagnosticSeverity.Error));
 		Assert.IsNotEmpty(generatedSources);
 		string generated = generatedSources.First(s => s.Contains("partial class EventDecorator"));
-		Assert.Contains("event EventHandler Changed", generated);
+		Assert.Contains("event global::System.EventHandler Changed", generated);
 		Assert.Contains("add =>", generated);
 		Assert.Contains("remove =>", generated);
+	}
+
+	[TestMethod]
+	public void MemberTypesFromOtherNamespacesShouldCompileWithoutUsingsInGeneratedFile()
+	{
+		const string source = @"
+using System.Collections.Generic;
+using BB84.SourceGenerators.Attributes;
+
+namespace TestNamespace
+{
+	public interface ISearch
+	{
+		string? Find(IReadOnlyList<string?> values);
+	}
+
+	[GenerateDecorator]
+	internal partial class SearchDecorator : ISearch { }
+}";
+
+		CSharpCompilation compilation = CSharpCompilation.Create(
+			assemblyName: "DecoratorDriverTestAssembly",
+			syntaxTrees: [CSharpSyntaxTree.ParseText(source)],
+			references: References,
+			options: new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary, nullableContextOptions: NullableContextOptions.Enable));
+
+		_ = CSharpGeneratorDriver.Create(new AttributeSourceGenerator(), new DecoratorGenerator())
+			.RunGeneratorsAndUpdateCompilation(compilation, out Compilation output, out _);
+
+		SyntaxTree generatedTree = output.SyntaxTrees.Single(t => t.FilePath.EndsWith("SearchDecorator.Decorator.g.cs", StringComparison.Ordinal));
+		Assert.Contains("public virtual string? Find(global::System.Collections.Generic.IReadOnlyList<string?> values)", generatedTree.ToString());
+		Assert.IsEmpty(output.GetDiagnostics().Where(d => d.Severity == DiagnosticSeverity.Error && d.Location.SourceTree == generatedTree));
 	}
 
 	private static (ImmutableArray<Diagnostic> Diagnostics, string[] GeneratedSources) RunGenerator(string source)

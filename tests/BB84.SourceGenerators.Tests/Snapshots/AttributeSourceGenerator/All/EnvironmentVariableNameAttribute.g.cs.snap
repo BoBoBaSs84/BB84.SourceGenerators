@@ -17,9 +17,9 @@ namespace BB84.SourceGenerators.Attributes
     /// without the prefix, the separator or the naming style.
     /// </summary>
     /// <param name = "name">The full name of the environment variable, for example <c>ENCRYPT</c>.</param>
-    [System.AttributeUsage(System.AttributeTargets.Property, Inherited = false, AllowMultiple = false)]
-    [System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
-    internal sealed class EnvironmentVariableNameAttribute(string name) : System.Attribute
+    [global::System.AttributeUsage(global::System.AttributeTargets.Property, Inherited = false, AllowMultiple = false)]
+    [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
+    internal sealed class EnvironmentVariableNameAttribute(string name) : global::System.Attribute
     {
         /// <summary>
         /// Gets the full name of the environment variable.

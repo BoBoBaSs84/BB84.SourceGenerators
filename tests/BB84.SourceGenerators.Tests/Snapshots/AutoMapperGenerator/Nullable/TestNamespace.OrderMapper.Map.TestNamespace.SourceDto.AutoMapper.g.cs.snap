@@ -13,12 +13,12 @@ namespace TestNamespace
 {
   public partial class OrderMapper
   {
-    public partial TestNamespace.TargetModel Map(TestNamespace.SourceDto source)
+    public partial global::TestNamespace.TargetModel Map(global::TestNamespace.SourceDto source)
     {
       if (source is null)
-        throw new System.ArgumentNullException(nameof(source));
+        throw new global::System.ArgumentNullException(nameof(source));
 
-      return new TestNamespace.TargetModel
+      return new global::TestNamespace.TargetModel
       {
         Id = source.Id,
         Name = source.Name,

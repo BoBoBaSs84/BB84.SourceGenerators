@@ -35,9 +35,9 @@ namespace BB84.SourceGenerators.Attributes
     /// </list>
     /// </para>
     /// </summary>
-    [System.AttributeUsage(System.AttributeTargets.Class, Inherited = false, AllowMultiple = false)]
-    [System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
-    internal sealed class GenerateValidatorAttribute : System.Attribute
+    [global::System.AttributeUsage(global::System.AttributeTargets.Class, Inherited = false, AllowMultiple = false)]
+    [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
+    internal sealed class GenerateValidatorAttribute : global::System.Attribute
     {
     }
 }

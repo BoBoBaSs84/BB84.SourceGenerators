@@ -21,9 +21,9 @@ namespace BB84.SourceGenerators.Attributes
     /// <item><c>Task M(T)</c> or <c>Task M(T, CancellationToken)</c> generates an <c>IAsyncActionCommand&lt;T&gt;</c>.</item>
     /// </list>
     /// </summary>
-    [System.AttributeUsage(System.AttributeTargets.Method, Inherited = false, AllowMultiple = false)]
-    [System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
-    internal sealed class ActionCommandAttribute : System.Attribute
+    [global::System.AttributeUsage(global::System.AttributeTargets.Method, Inherited = false, AllowMultiple = false)]
+    [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
+    internal sealed class ActionCommandAttribute : global::System.Attribute
     {
         /// <summary>
         /// Gets or sets the name of the generated command property. When not set, the name is the

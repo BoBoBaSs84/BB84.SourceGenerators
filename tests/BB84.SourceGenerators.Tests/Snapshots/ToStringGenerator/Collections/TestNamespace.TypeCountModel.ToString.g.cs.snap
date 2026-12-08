@@ -19,7 +19,7 @@ namespace TestNamespace
     public override string ToString()
     {
       string items = Items == null ? "null" : Items.GetType().Name + " (Count = " + Items.Count + ")";
-      System.Text.StringBuilder sb = new();
+      global::System.Text.StringBuilder sb = new();
       sb.Append("TypeCountModel { ");
       sb.Append($"{nameof(Items)} = ");
       sb.Append(items);

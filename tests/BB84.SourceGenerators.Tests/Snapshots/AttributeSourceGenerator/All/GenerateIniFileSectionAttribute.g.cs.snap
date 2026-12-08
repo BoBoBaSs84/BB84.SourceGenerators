@@ -19,9 +19,9 @@ namespace BB84.SourceGenerators.Attributes
     /// <param name = "name">
     /// The name of the section in the INI file. If not specified, the property name is used.
     /// </param>
-    [System.AttributeUsage(System.AttributeTargets.Property, Inherited = false, AllowMultiple = false)]
-    [System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
-    internal sealed class GenerateIniFileSectionAttribute(string? name = null) : System.Attribute
+    [global::System.AttributeUsage(global::System.AttributeTargets.Property, Inherited = false, AllowMultiple = false)]
+    [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
+    internal sealed class GenerateIniFileSectionAttribute(string? name = null) : global::System.Attribute
     {
         /// <summary>
         /// Gets the name of the section in the INI file.

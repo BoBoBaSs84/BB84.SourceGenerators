@@ -47,7 +47,7 @@ public sealed class AttributeSourceRewriterTests
 	{
 		string result = AttributeSourceRewriter.ReadAndTransform(EqualityResource);
 
-		Assert.Contains("[System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]", result);
+		Assert.Contains("[global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]", result);
 	}
 
 	[TestMethod]
@@ -84,7 +84,7 @@ public sealed class AttributeSourceRewriterTests
 		Assert.IsFalse(string.IsNullOrWhiteSpace(result));
 		Assert.Contains("internal", result);
 		Assert.Contains("namespace BB84.SourceGenerators.Attributes", result);
-		Assert.Contains("[System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]", result);
+		Assert.Contains("[global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]", result);
 		Assert.DoesNotContain("using ", result);
 	}
 }

@@ -12,10 +12,10 @@ namespace TestNamespace
 {
   internal partial class ServiceProvider2 : IServiceProvider2
   {
-    /// <inheritdoc cref="TestNamespace.Service.Visible"/>
-    public int Visible { get => TestNamespace.Service.Visible; set => TestNamespace.Service.Visible = value; }
+    /// <inheritdoc cref="global::TestNamespace.Service.Visible"/>
+    public int Visible { get => global::TestNamespace.Service.Visible; set => global::TestNamespace.Service.Visible = value; }
     /// <inheritdoc/>
     public void Keep()
-      => TestNamespace.Service.Keep();
+      => global::TestNamespace.Service.Keep();
   }
 }

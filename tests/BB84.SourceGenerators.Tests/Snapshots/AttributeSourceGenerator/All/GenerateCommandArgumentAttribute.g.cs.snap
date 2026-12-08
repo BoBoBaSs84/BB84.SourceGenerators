@@ -29,9 +29,9 @@ namespace BB84.SourceGenerators.Attributes
     /// assigned by the generated constructor.
     /// </para>
     /// </remarks>
-    [System.AttributeUsage(System.AttributeTargets.Class, Inherited = false, AllowMultiple = false)]
-    [System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
-    internal sealed class GenerateCommandArgumentAttribute : System.Attribute
+    [global::System.AttributeUsage(global::System.AttributeTargets.Class, Inherited = false, AllowMultiple = false)]
+    [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
+    internal sealed class GenerateCommandArgumentAttribute : global::System.Attribute
     {
         /// <summary>
         /// Gets or sets the names of the properties that are not command line options.

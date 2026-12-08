@@ -12,18 +12,18 @@ namespace TestNamespace
 {
   public partial class StoreProvider : IStoreProvider
   {
-    /// <inheritdoc cref="TestNamespace.Store.Current"/>
-    public string? Current { get => TestNamespace.Store.Current; set => TestNamespace.Store.Current = value; }
-    /// <inheritdoc cref="TestNamespace.Store.Items"/>
-    public System.Collections.Generic.List<string> Items { get => TestNamespace.Store.Items; }
+    /// <inheritdoc cref="global::TestNamespace.Store.Current"/>
+    public string? Current { get => global::TestNamespace.Store.Current; set => global::TestNamespace.Store.Current = value; }
+    /// <inheritdoc cref="global::TestNamespace.Store.Items"/>
+    public global::System.Collections.Generic.List<string> Items { get => global::TestNamespace.Store.Items; }
     /// <inheritdoc/>
     public T Echo<T>(T value) where T : class
-      => TestNamespace.Store.Echo<T>(value);
+      => global::TestNamespace.Store.Echo<T>(value);
     /// <inheritdoc/>
     public string? Find(string? key)
-      => TestNamespace.Store.Find(key);
+      => global::TestNamespace.Store.Find(key);
     /// <inheritdoc/>
-    public System.Collections.Generic.IReadOnlyDictionary<string, int?> Map(System.Collections.Generic.IEnumerable<System.Collections.Generic.KeyValuePair<string, int?>> pairs)
-      => TestNamespace.Store.Map(pairs);
+    public global::System.Collections.Generic.IReadOnlyDictionary<string, int?> Map(global::System.Collections.Generic.IEnumerable<global::System.Collections.Generic.KeyValuePair<string, int?>> pairs)
+      => global::TestNamespace.Store.Map(pairs);
   }
 }

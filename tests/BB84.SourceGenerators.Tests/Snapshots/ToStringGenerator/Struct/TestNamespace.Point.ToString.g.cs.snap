@@ -19,7 +19,7 @@ namespace TestNamespace
     public override string ToString()
     {
       string values = Values == null ? "null" : "Count = " + Values.Count;
-      System.Text.StringBuilder sb = new();
+      global::System.Text.StringBuilder sb = new();
       sb.Append("Point { ");
       sb.Append($"{nameof(X)} = ");
       sb.Append(X);

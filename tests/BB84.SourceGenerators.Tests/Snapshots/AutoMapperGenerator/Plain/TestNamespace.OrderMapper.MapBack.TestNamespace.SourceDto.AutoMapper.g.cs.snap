@@ -13,9 +13,9 @@ namespace TestNamespace
 {
   public partial class OrderMapper
   {
-    internal partial TestNamespace.SourceDto MapBack(TestNamespace.SourceDto source)
+    internal partial global::TestNamespace.SourceDto MapBack(global::TestNamespace.SourceDto source)
     {
-      return new TestNamespace.SourceDto
+      return new global::TestNamespace.SourceDto
       {
         CustomerName = source.CustomerName,
         Price = source.Price,

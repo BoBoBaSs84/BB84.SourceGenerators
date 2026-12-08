@@ -62,7 +62,7 @@ namespace TestNamespace
             else if (string.Equals(key, "Version", StringComparison.Ordinal))
               result.General.Version = int.Parse(value, NumberStyles.Integer, CultureInfo.InvariantCulture);
             else if (string.Equals(key, "Timeout", StringComparison.Ordinal))
-              result.General.Timeout = TimeSpan.Parse(value, CultureInfo.InvariantCulture);
+              result.General.Timeout = global::System.TimeSpan.Parse(value, CultureInfo.InvariantCulture);
           }
 
         }

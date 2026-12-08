@@ -39,10 +39,10 @@ public sealed class ValidatorGenerator : IIncrementalGenerator
 
 	private static readonly Dictionary<ValidatorRuleKind, SimpleAttributeRule> SimpleAttributeRules = new()
 	{
-		[ValidatorRuleKind.EmailAddress] = new("EmailAddressAttribute", "e-mail address"),
-		[ValidatorRuleKind.Url] = new("UrlAttribute", "fully-qualified http, https, or ftp URL"),
-		[ValidatorRuleKind.Phone] = new("PhoneAttribute", "phone number"),
-		[ValidatorRuleKind.CreditCard] = new("CreditCardAttribute", "credit card number"),
+		[ValidatorRuleKind.EmailAddress] = new(GlobalTypeNames.Prefix + DataAnnotationNames.EmailAddress, "e-mail address"),
+		[ValidatorRuleKind.Url] = new(GlobalTypeNames.Prefix + DataAnnotationNames.Url, "fully-qualified http, https, or ftp URL"),
+		[ValidatorRuleKind.Phone] = new(GlobalTypeNames.Prefix + DataAnnotationNames.Phone, "phone number"),
+		[ValidatorRuleKind.CreditCard] = new(GlobalTypeNames.Prefix + DataAnnotationNames.CreditCard, "credit card number"),
 	};
 
 	/// <inheritdoc/>
@@ -385,7 +385,7 @@ public sealed class ValidatorGenerator : IIncrementalGenerator
 
 			if (rules.Count > 0)
 			{
-				string typeName = propertySymbol.Type.ToMinimalDisplayString();
+				string typeName = propertySymbol.Type.ToPropertyTypeDisplayString();
 				bool isCollection = IsCollectionType(propertySymbol.Type);
 				bool isArray = propertySymbol.Type.TypeKind == TypeKind.Array;
 				builder.Add(new ValidatorProperty(propertySymbol.Name, typeName, isCollection, isArray, rules.ToImmutable().ToEquatableArray()));
@@ -546,7 +546,7 @@ public sealed class ValidatorGenerator : IIncrementalGenerator
 			return null;
 
 		string? errorMessage = AttributeHelpers.GetNamedArgument<string?>(attribute, ErrorMessageArgumentName, null);
-		string attributeTypeName = attribute.AttributeClass.ToDisplayString();
+		string attributeTypeName = attribute.AttributeClass.ToFullyQualifiedDisplayString();
 
 		return new ValidatorRule(ValidatorRuleKind.CustomValidation) { CustomAttributeTypeName = attributeTypeName, ErrorMessage = errorMessage };
 	}

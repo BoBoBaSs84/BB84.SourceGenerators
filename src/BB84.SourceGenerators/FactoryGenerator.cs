@@ -56,7 +56,6 @@ public sealed class FactoryGenerator : IIncrementalGenerator
 		FactoryRequest request = new(
 			type,
 			interfaceSymbol.ToFullyQualifiedDisplayString(),
-			interfaceSymbol.ToMinimalDisplayString(),
 			implementations.ToEquatableArray());
 
 		return GeneratorResult<FactoryRequest>.FromRequest(request);
@@ -69,7 +68,7 @@ public sealed class FactoryGenerator : IIncrementalGenerator
 
 		sb.BeginTypeFile(GeneratorNames.FactoryGeneratorFullName, type.NamespaceName, type.OuterClasses, []);
 
-		AppendPartialClass(sb, type.Name, type.Accessibility, request.InterfaceFullName, request.InterfaceShortName, request.Implementations);
+		AppendPartialClass(sb, type.Name, type.Accessibility, request.InterfaceFullName, request.Implementations);
 
 		sb.EndTypeFile(type.OuterClasses);
 
@@ -126,24 +125,23 @@ public sealed class FactoryGenerator : IIncrementalGenerator
 		string className,
 		string accessibility,
 		string interfaceFullName,
-		string interfaceShortName,
 		EquatableArray<(string TypeName, string Key)> implementations)
 	{
 		sb.OpenClass(accessibility, className);
 
-		AppendCreateMethod(sb, interfaceFullName, interfaceShortName, implementations);
+		AppendCreateMethod(sb, interfaceFullName, implementations);
 		sb.AppendLine();
 		AppendGetKeysMethod(sb, implementations);
 
 		sb.CloseClass();
 	}
 
-	private static void AppendCreateMethod(SourceBuilder sb, string interfaceFullName, string interfaceShortName, EquatableArray<(string TypeName, string Key)> implementations)
+	private static void AppendCreateMethod(SourceBuilder sb, string interfaceFullName, EquatableArray<(string TypeName, string Key)> implementations)
 	{
-		sb.AppendSummary($"Creates an instance of <see cref=\"{interfaceShortName}\"/> based on the specified key.");
+		sb.AppendSummary($"Creates an instance of <see cref=\"{interfaceFullName}\"/> based on the specified key.");
 		sb.AppendLine("/// <param name=\"key\">The key identifying the implementation to create.</param>");
-		sb.AppendLine($"/// <returns>A new instance of <see cref=\"{interfaceShortName}\"/>.</returns>");
-		sb.AppendLine($"/// <exception cref=\"{TypeNames.ArgumentException}\">Thrown when the key does not match any known implementation.</exception>");
+		sb.AppendLine($"/// <returns>A new instance of <see cref=\"{interfaceFullName}\"/>.</returns>");
+		sb.AppendLine($"/// <exception cref=\"{GlobalTypeNames.ArgumentException}\">Thrown when the key does not match any known implementation.</exception>");
 		sb.AppendLine($"public static {interfaceFullName} Create(string key)");
 		sb.OpenBrace();
 		sb.AppendLine("return key switch");
@@ -154,7 +152,7 @@ public sealed class FactoryGenerator : IIncrementalGenerator
 			sb.AppendLine($"\"{GeneratorHelpers.EscapeString(key)}\" => new {fullTypeName}(),");
 		}
 
-		sb.AppendLine($"_ => throw new {TypeNames.ArgumentException}($\"No implementation registered for key '{{{{key}}}}'.\", nameof(key)),");
+		sb.AppendLine($"_ => throw new {GlobalTypeNames.ArgumentException}($\"No implementation registered for key '{{{{key}}}}'.\", nameof(key)),");
 		sb.Outdent();
 		sb.AppendLine("};");
 		sb.CloseBrace();
@@ -164,7 +162,7 @@ public sealed class FactoryGenerator : IIncrementalGenerator
 	{
 		sb.AppendSummary("Gets all registered factory keys.");
 		sb.AppendLine("/// <returns>An enumerable of all registered keys.</returns>");
-		sb.AppendLine($"public static {TypeNames.IEnumerable}<string> GetKeys()");
+		sb.AppendLine($"public static {GlobalTypeNames.IEnumerable}<string> GetKeys()");
 		sb.OpenBrace();
 
 		foreach ((_, string key) in implementations)

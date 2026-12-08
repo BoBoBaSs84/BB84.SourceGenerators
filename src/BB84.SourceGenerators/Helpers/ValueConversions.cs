@@ -73,10 +73,10 @@ internal static class ValueConversions
 			SpecialType.System_DateTime => ValueConversionKind.DateTime,
 			_ => underlying.ToFullyQualifiedDisplayString() switch
 			{
-				"System.DateTimeOffset" => ValueConversionKind.DateTimeOffset,
-				"System.TimeSpan" => ValueConversionKind.TimeSpan,
-				"System.Guid" => ValueConversionKind.Guid,
-				"System.Text.Encoding" when allowEncoding => ValueConversionKind.Encoding,
+				GlobalTypeNames.Prefix + "System.DateTimeOffset" => ValueConversionKind.DateTimeOffset,
+				GlobalTypeNames.Prefix + "System.TimeSpan" => ValueConversionKind.TimeSpan,
+				GlobalTypeNames.Prefix + "System.Guid" => ValueConversionKind.Guid,
+				GlobalTypeNames.Encoding when allowEncoding => ValueConversionKind.Encoding,
 				_ => null,
 			},
 		};
@@ -163,8 +163,8 @@ internal static class ValueConversions
 			ValueConversionKind.DateTimeOffset => $"{typeName}.TryParse({valueExpression}, CultureInfo.InvariantCulture, DateTimeStyles.None, {result})",
 			ValueConversionKind.TimeSpan => $"{typeName}.TryParse({valueExpression}, CultureInfo.InvariantCulture, {result})",
 			ValueConversionKind.Guid => $"{typeName}.TryParse({valueExpression}, {result})",
-			ValueConversionKind.Enum => $"(global::System.Enum.TryParse<{typeName}>({valueExpression}, true, {result}) && global::System.Enum.IsDefined(typeof({typeName}), {resultVariable}))",
-			ValueConversionKind.FlagsEnum => $"global::System.Enum.TryParse<{typeName}>({valueExpression}, true, {result})",
+			ValueConversionKind.Enum => $"({GlobalTypeNames.Enum}.TryParse<{typeName}>({valueExpression}, true, {result}) && {GlobalTypeNames.Enum}.IsDefined(typeof({typeName}), {resultVariable}))",
+			ValueConversionKind.FlagsEnum => $"{GlobalTypeNames.Enum}.TryParse<{typeName}>({valueExpression}, true, {result})",
 			ValueConversionKind.FastEnum => $"{GetEnumeratorExtensionsTypeName(typeName)}.TryParseFast({valueExpression}, true, true, {result})",
 			ValueConversionKind.FastFlagsEnum => $"{GetEnumeratorExtensionsTypeName(typeName)}.TryParseFast({valueExpression}, true, true, {result}, \",\")",
 			ValueConversionKind.Encoding => $"{EncodingHelperName}({valueExpression}, {result})",
@@ -196,7 +196,7 @@ internal static class ValueConversions
 			ValueConversionKind.DateTimeOffset => $"{typeName}.Parse({valueExpression}, CultureInfo.InvariantCulture, DateTimeStyles.None)",
 			ValueConversionKind.TimeSpan => $"{typeName}.Parse({valueExpression}, CultureInfo.InvariantCulture)",
 			ValueConversionKind.Enum or ValueConversionKind.FlagsEnum
-				or ValueConversionKind.FastEnum or ValueConversionKind.FastFlagsEnum => $"({typeName})global::System.Enum.Parse(typeof({typeName}), {valueExpression}, true)",
+				or ValueConversionKind.FastEnum or ValueConversionKind.FastFlagsEnum => $"({typeName}){GlobalTypeNames.Enum}.Parse(typeof({typeName}), {valueExpression}, true)",
 			_ => throw new ArgumentOutOfRangeException(nameof(kind), kind, null),
 		};
 	}
@@ -240,21 +240,21 @@ internal static class ValueConversions
 		sb.AppendLine("/// <param name=\"value\">The encoding name or code page.</param>");
 		sb.AppendLine("/// <param name=\"result\">The encoding, or <see langword=\"null\"/> if it is unknown.</param>");
 		sb.AppendLine("/// <returns><see langword=\"true\"/> if the encoding is known; otherwise, <see langword=\"false\"/>.</returns>");
-		sb.AppendLine($"private static bool {EncodingHelperName}(string value, out global::System.Text.Encoding result)");
+		sb.AppendLine($"private static bool {EncodingHelperName}(string value, out {GlobalTypeNames.Encoding} result)");
 		sb.OpenBrace();
 		sb.AppendLine("try");
 		sb.OpenBrace();
 		sb.AppendLine("result = int.TryParse(value, NumberStyles.Integer, CultureInfo.InvariantCulture, out int codePage)");
 		sb.Indent();
-		sb.AppendLine("? global::System.Text.Encoding.GetEncoding(codePage)");
-		sb.AppendLine(": global::System.Text.Encoding.GetEncoding(value.Trim());");
+		sb.AppendLine($"? {GlobalTypeNames.Encoding}.GetEncoding(codePage)");
+		sb.AppendLine($": {GlobalTypeNames.Encoding}.GetEncoding(value.Trim());");
 		sb.Outdent();
 		sb.AppendLine("return true;");
 		sb.CloseBrace();
-		sb.AppendLine("catch (global::System.ArgumentException)");
+		sb.AppendLine($"catch ({GlobalTypeNames.ArgumentException})");
 		sb.OpenBrace();
 		sb.CloseBrace();
-		sb.AppendLine("catch (global::System.NotSupportedException)");
+		sb.AppendLine($"catch ({GlobalTypeNames.NotSupportedException})");
 		sb.OpenBrace();
 		sb.CloseBrace();
 		sb.AppendLine();

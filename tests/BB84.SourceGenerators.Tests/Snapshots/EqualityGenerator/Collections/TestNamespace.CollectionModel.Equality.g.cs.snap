@@ -33,8 +33,8 @@ namespace TestNamespace
       return CollectionEquals(Tags, other.Tags)
         && CollectionEquals(Codes, other.Codes)
         && DictionaryEquals(Scores, other.Scores)
-        && System.Collections.Generic.EqualityComparer<System.Collections.Generic.IReadOnlyDictionary<string, int>>.Default.Equals(ReadOnlyScores, other.ReadOnlyScores)
-        && System.Collections.Generic.EqualityComparer<System.Collections.Generic.IEnumerable<int>>.Default.Equals(Sequence, other.Sequence);
+        && global::System.Collections.Generic.EqualityComparer<global::System.Collections.Generic.IReadOnlyDictionary<string, int>>.Default.Equals(ReadOnlyScores, other.ReadOnlyScores)
+        && global::System.Collections.Generic.EqualityComparer<global::System.Collections.Generic.IEnumerable<int>>.Default.Equals(Sequence, other.Sequence);
     }
 
     /// <inheritdoc/>
@@ -64,16 +64,16 @@ namespace TestNamespace
     public static bool operator !=(CollectionModel? left, CollectionModel? right)
       => !Equals(left, right);
 
-    private static bool CollectionEquals<T>(System.Collections.Generic.IEnumerable<T>? left, System.Collections.Generic.IEnumerable<T>? right)
+    private static bool CollectionEquals<T>(global::System.Collections.Generic.IEnumerable<T>? left, global::System.Collections.Generic.IEnumerable<T>? right)
     {
       if (ReferenceEquals(left, right))
         return true;
       if (left is null || right is null)
         return false;
-      return System.Linq.Enumerable.SequenceEqual(left, right);
+      return global::System.Linq.Enumerable.SequenceEqual(left, right);
     }
 
-    private static int CollectionHashCode<T>(System.Collections.Generic.IEnumerable<T>? sequence)
+    private static int CollectionHashCode<T>(global::System.Collections.Generic.IEnumerable<T>? sequence)
     {
       if (sequence is null)
         return 0;
@@ -86,13 +86,13 @@ namespace TestNamespace
       }
     }
 
-    private static bool DictionaryEquals<TKey, TValue>(System.Collections.Generic.IReadOnlyDictionary<TKey, TValue>? left, System.Collections.Generic.IReadOnlyDictionary<TKey, TValue>? right)
+    private static bool DictionaryEquals<TKey, TValue>(global::System.Collections.Generic.IReadOnlyDictionary<TKey, TValue>? left, global::System.Collections.Generic.IReadOnlyDictionary<TKey, TValue>? right)
     {
       if (ReferenceEquals(left, right))
         return true;
       if (left is null || right is null || left.Count != right.Count)
         return false;
-      foreach (System.Collections.Generic.KeyValuePair<TKey, TValue> pair in left)
+      foreach (global::System.Collections.Generic.KeyValuePair<TKey, TValue> pair in left)
       {
         if (!right.ContainsKey(pair.Key) || !Equals(pair.Value, right[pair.Key]))
           return false;
@@ -100,14 +100,14 @@ namespace TestNamespace
       return true;
     }
 
-    private static int DictionaryHashCode<TKey, TValue>(System.Collections.Generic.IReadOnlyDictionary<TKey, TValue>? dictionary)
+    private static int DictionaryHashCode<TKey, TValue>(global::System.Collections.Generic.IReadOnlyDictionary<TKey, TValue>? dictionary)
     {
       if (dictionary is null)
         return 0;
       unchecked
       {
         int hash = 0;
-        foreach (System.Collections.Generic.KeyValuePair<TKey, TValue> pair in dictionary)
+        foreach (global::System.Collections.Generic.KeyValuePair<TKey, TValue> pair in dictionary)
           hash ^= (pair.Key?.GetHashCode() ?? 0) * 31 + (pair.Value?.GetHashCode() ?? 0);
         return hash;
       }

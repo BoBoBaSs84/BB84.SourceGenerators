@@ -14,14 +14,14 @@ namespace TestNamespace
 {
   public partial class MyServiceDecorator
   {
-    private readonly IMyService _inner;
+    private readonly global::TestNamespace.IMyService _inner;
 
     /// <summary>
     /// Initializes a new instance of the <see cref="MyServiceDecorator"/> class,
     /// wrapping the specified <paramref name="inner"/> instance.
     /// </summary>
-    /// <param name="inner">The inner <see cref="IMyService"/> instance to decorate.</param>
-    public MyServiceDecorator(IMyService inner)
+    /// <param name="inner">The inner <see cref="global::TestNamespace.IMyService"/> instance to decorate.</param>
+    public MyServiceDecorator(global::TestNamespace.IMyService inner)
     {
       _inner = inner ?? throw new ArgumentNullException(nameof(inner));
     }
@@ -61,7 +61,7 @@ namespace TestNamespace
       => _inner.ReadOnly;
 
     /// <inheritdoc/>
-    public virtual event EventHandler Changed
+    public virtual event global::System.EventHandler Changed
     {
       add => _inner.Changed += value;
       remove => _inner.Changed -= value;

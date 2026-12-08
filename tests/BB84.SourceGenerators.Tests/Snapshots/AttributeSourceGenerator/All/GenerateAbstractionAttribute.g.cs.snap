@@ -17,22 +17,22 @@ namespace BB84.SourceGenerators.Attributes
     /// <param name = "targetType">The type of the static class to generate an abstraction for.</param>
     /// <param name = "abstractionType">The type of the generated abstraction.</param>
     /// <param name = "implementationType">The type of the generated implementation.</param>
-    [System.AttributeUsage(System.AttributeTargets.Class, Inherited = false, AllowMultiple = false)]
-    [System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
-    internal sealed class GenerateAbstractionAttribute(System.Type targetType, System.Type abstractionType, System.Type implementationType) : System.Attribute
+    [global::System.AttributeUsage(global::System.AttributeTargets.Class, Inherited = false, AllowMultiple = false)]
+    [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
+    internal sealed class GenerateAbstractionAttribute(global::System.Type targetType, global::System.Type abstractionType, global::System.Type implementationType) : global::System.Attribute
     {
         /// <summary>
         /// Gets the type of the static class to generate an abstraction for.
         /// </summary>
-        public System.Type TargetType => targetType;
+        public global::System.Type TargetType => targetType;
         /// <summary>
         /// Gets the type of the generated abstraction.
         /// </summary>
-        public System.Type AbstractionType => abstractionType;
+        public global::System.Type AbstractionType => abstractionType;
         /// <summary>
         /// Gets the type of the generated implementation.
         /// </summary>
-        public System.Type ImplementationType => implementationType;
+        public global::System.Type ImplementationType => implementationType;
         /// <summary>
         /// Gets or sets the methods to exclude from the generated abstraction.
         /// </summary>

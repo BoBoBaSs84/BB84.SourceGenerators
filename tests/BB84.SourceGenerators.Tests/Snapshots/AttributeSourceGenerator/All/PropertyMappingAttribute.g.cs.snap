@@ -17,9 +17,9 @@ namespace BB84.SourceGenerators.Attributes
     /// </summary>
     /// <param name = "sourceProperty">The name of the property on the source type.</param>
     /// <param name = "targetProperty">The name of the property on the target type.</param>
-    [System.AttributeUsage(System.AttributeTargets.Method, Inherited = false, AllowMultiple = true)]
-    [System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
-    internal sealed class PropertyMappingAttribute(string sourceProperty, string targetProperty) : System.Attribute
+    [global::System.AttributeUsage(global::System.AttributeTargets.Method, Inherited = false, AllowMultiple = true)]
+    [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
+    internal sealed class PropertyMappingAttribute(string sourceProperty, string targetProperty) : global::System.Attribute
     {
         /// <summary>
         /// Gets the name of the property on the source type.

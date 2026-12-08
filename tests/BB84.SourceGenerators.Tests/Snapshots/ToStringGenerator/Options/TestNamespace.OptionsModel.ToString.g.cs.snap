@@ -22,7 +22,7 @@ namespace TestNamespace
     /// <inheritdoc/>
     public string ToString(string? format, IFormatProvider? formatProvider)
     {
-      System.Text.StringBuilder sb = new();
+      global::System.Text.StringBuilder sb = new();
       sb.Append("OptionsModel { ");
       sb.Append($"{nameof(Ratio)} = ");
       sb.Append(Ratio.ToString(format, formatProvider));

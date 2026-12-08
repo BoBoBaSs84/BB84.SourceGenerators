@@ -82,7 +82,7 @@ public sealed class AttributeSourceGeneratorAttributeCoverageTests
 	{
 		foreach (string source in GeneratedAttributeSources)
 		{
-			Assert.Contains("[System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]", source,
+			Assert.Contains("[global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]", source,
 				"Every generated attribute must be excluded from code coverage.");
 		}
 	}
