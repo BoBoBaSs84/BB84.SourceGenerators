@@ -21,7 +21,7 @@ namespace TestNamespace
       public sealed class InnerBuilder
       {
         private string? _name;
-        private int?? _age;
+        private int? _age;
         private global::System.Collections.Generic.List<string>? _tags;
         private global::System.Collections.Generic.Dictionary<string, global::System.Collections.Generic.List<int>> _map = default!;
 
@@ -41,7 +41,7 @@ namespace TestNamespace
         /// </summary>
         /// <param name="value">The value to set.</param>
         /// <returns>The current builder instance.</returns>
-        public InnerBuilder WithAge(int?? value)
+        public InnerBuilder WithAge(int? value)
         {
           _age = value;
           return this;
