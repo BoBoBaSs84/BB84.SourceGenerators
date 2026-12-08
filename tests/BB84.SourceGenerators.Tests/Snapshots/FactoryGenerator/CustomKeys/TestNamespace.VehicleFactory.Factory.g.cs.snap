@@ -14,18 +14,18 @@ namespace TestNamespace
   internal partial class VehicleFactory
   {
     /// <summary>
-    /// Creates an instance of <see cref="IVehicle"/> based on the specified key.
+    /// Creates an instance of <see cref="global::TestNamespace.IVehicle"/> based on the specified key.
     /// </summary>
     /// <param name="key">The key identifying the implementation to create.</param>
-    /// <returns>A new instance of <see cref="IVehicle"/>.</returns>
-    /// <exception cref="System.ArgumentException">Thrown when the key does not match any known implementation.</exception>
-    public static TestNamespace.IVehicle Create(string key)
+    /// <returns>A new instance of <see cref="global::TestNamespace.IVehicle"/>.</returns>
+    /// <exception cref="global::System.ArgumentException">Thrown when the key does not match any known implementation.</exception>
+    public static global::TestNamespace.IVehicle Create(string key)
     {
       return key switch
       {
-        "sedan" => new TestNamespace.Car(),
-        "Truck" => new TestNamespace.Truck(),
-        _ => throw new System.ArgumentException($"No implementation registered for key '{{key}}'.", nameof(key)),
+        "sedan" => new global::TestNamespace.Car(),
+        "Truck" => new global::TestNamespace.Truck(),
+        _ => throw new global::System.ArgumentException($"No implementation registered for key '{{key}}'.", nameof(key)),
       };
     }
 
@@ -33,7 +33,7 @@ namespace TestNamespace
     /// Gets all registered factory keys.
     /// </summary>
     /// <returns>An enumerable of all registered keys.</returns>
-    public static System.Collections.Generic.IEnumerable<string> GetKeys()
+    public static global::System.Collections.Generic.IEnumerable<string> GetKeys()
     {
       yield return "sedan";
       yield return "Truck";

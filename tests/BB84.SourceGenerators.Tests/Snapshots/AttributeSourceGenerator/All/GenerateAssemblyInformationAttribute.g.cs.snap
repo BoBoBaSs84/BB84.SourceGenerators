@@ -16,9 +16,9 @@ namespace BB84.SourceGenerators.Attributes
     /// for the assembly information attributes (such as title, version, company, copyright, etc.),
     /// eliminating the need for runtime reflection to access assembly metadata.
     /// </summary>
-    [System.AttributeUsage(System.AttributeTargets.Class, Inherited = false, AllowMultiple = false)]
-    [System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
-    internal sealed class GenerateAssemblyInformationAttribute : System.Attribute
+    [global::System.AttributeUsage(global::System.AttributeTargets.Class, Inherited = false, AllowMultiple = false)]
+    [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
+    internal sealed class GenerateAssemblyInformationAttribute : global::System.Attribute
     {
     }
 }

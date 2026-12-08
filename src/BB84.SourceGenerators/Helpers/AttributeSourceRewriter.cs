@@ -21,7 +21,7 @@ internal static class AttributeSourceRewriter
 
 	/// <summary>
 	/// A mapping of simple type names (from <c>using</c> directives) to their fully qualified equivalents
-	/// prefixed with <c>global::</c>.
+	/// (the rewriter adds the <c>global::</c> prefix).
 	/// </summary>
 	private static readonly Dictionary<string, string> KnownTypeReplacements = new()
 	{
@@ -151,7 +151,7 @@ internal static class AttributeSourceRewriter
 			string name = node.Identifier.ValueText;
 
 			return importedNames.Contains(name) && KnownTypeReplacements.TryGetValue(name, out string? replacement)
-				? SyntaxFactory.ParseTypeName(replacement)
+				? SyntaxFactory.ParseTypeName(GlobalTypeNames.Prefix + replacement)
 					.WithLeadingTrivia(node.GetLeadingTrivia())
 					.WithTrailingTrivia(node.GetTrailingTrivia())
 				: base.VisitIdentifierName(node);
@@ -191,7 +191,7 @@ internal static class AttributeSourceRewriter
 
 			AttributeListSyntax attributeList = SyntaxFactory.AttributeList(
 				SyntaxFactory.SingletonSeparatedList(
-					SyntaxFactory.Attribute(SyntaxFactory.ParseName(TypeNames.ExcludeFromCodeCoverage))));
+					SyntaxFactory.Attribute(SyntaxFactory.ParseName(GlobalTypeNames.ExcludeFromCodeCoverage))));
 
 			return node.AddAttributeLists(attributeList);
 		}

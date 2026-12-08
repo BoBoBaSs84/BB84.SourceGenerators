@@ -12,15 +12,15 @@ namespace TestNamespace
 {
   public partial interface IStoreProvider
   {
-    /// <inheritdoc cref="TestNamespace.Store.Current"/>
+    /// <inheritdoc cref="global::TestNamespace.Store.Current"/>
     string? Current { get; set; }
-    /// <inheritdoc cref="TestNamespace.Store.Items"/>
-    System.Collections.Generic.List<string> Items { get; }
-    /// <inheritdoc cref="TestNamespace.Store.Echo{T}(T)"/>
+    /// <inheritdoc cref="global::TestNamespace.Store.Items"/>
+    global::System.Collections.Generic.List<string> Items { get; }
+    /// <inheritdoc cref="global::TestNamespace.Store.Echo{T}(T)"/>
     T Echo<T>(T value) where T : class;
-    /// <inheritdoc cref="TestNamespace.Store.Find(string)"/>
+    /// <inheritdoc cref="global::TestNamespace.Store.Find(string)"/>
     string? Find(string? key);
-    /// <inheritdoc cref="TestNamespace.Store.Map(System.Collections.Generic.IEnumerable{System.Collections.Generic.KeyValuePair{string, int?}})"/>
-    System.Collections.Generic.IReadOnlyDictionary<string, int?> Map(System.Collections.Generic.IEnumerable<System.Collections.Generic.KeyValuePair<string, int?>> pairs);
+    /// <inheritdoc cref="global::TestNamespace.Store.Map(global::System.Collections.Generic.IEnumerable{global::System.Collections.Generic.KeyValuePair{string, int?}})"/>
+    global::System.Collections.Generic.IReadOnlyDictionary<string, int?> Map(global::System.Collections.Generic.IEnumerable<global::System.Collections.Generic.KeyValuePair<string, int?>> pairs);
   }
 }

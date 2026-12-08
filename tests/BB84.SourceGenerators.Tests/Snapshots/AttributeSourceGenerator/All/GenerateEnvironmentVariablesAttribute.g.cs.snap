@@ -45,9 +45,9 @@ namespace BB84.SourceGenerators.Attributes
     /// </para>
     /// </remarks>
     /// <param name = "prefix">The prefix of the environment variable names, for example <c>MyApp</c>.</param>
-    [System.AttributeUsage(System.AttributeTargets.Class, Inherited = false, AllowMultiple = false)]
-    [System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
-    internal sealed class GenerateEnvironmentVariablesAttribute(string prefix) : System.Attribute
+    [global::System.AttributeUsage(global::System.AttributeTargets.Class, Inherited = false, AllowMultiple = false)]
+    [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
+    internal sealed class GenerateEnvironmentVariablesAttribute(string prefix) : global::System.Attribute
     {
         /// <summary>
         /// Gets the prefix of the environment variable names.

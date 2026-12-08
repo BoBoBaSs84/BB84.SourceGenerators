@@ -32,8 +32,8 @@ namespace TestNamespace
         if (other.GetType() != GetType())
           return false;
 
-        return System.Collections.Generic.EqualityComparer<string>.Default.Equals(Name, other.Name)
-          && System.Collections.Generic.EqualityComparer<int?>.Default.Equals(Count, other.Count);
+        return global::System.Collections.Generic.EqualityComparer<string>.Default.Equals(Name, other.Name)
+          && global::System.Collections.Generic.EqualityComparer<int?>.Default.Equals(Count, other.Count);
       }
 
       /// <inheritdoc/>

@@ -20,7 +20,7 @@ namespace TestNamespace
     {
       string items = Items == null ? "null" : "[" + string.Join(", ", Items) + "]";
       string map = DictionaryToString(Map);
-      System.Text.StringBuilder sb = new();
+      global::System.Text.StringBuilder sb = new();
       sb.Append("ElementsModel { ");
       sb.Append($"{nameof(Items)} = ");
       sb.Append(items);

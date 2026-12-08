@@ -12,9 +12,9 @@ namespace TestNamespace
 {
   public partial interface IServiceProvider2
   {
-    /// <inheritdoc cref="TestNamespace.Service.Visible"/>
+    /// <inheritdoc cref="global::TestNamespace.Service.Visible"/>
     int Visible { get; set; }
-    /// <inheritdoc cref="TestNamespace.Service.Keep()"/>
+    /// <inheritdoc cref="global::TestNamespace.Service.Keep()"/>
     void Keep();
   }
 }

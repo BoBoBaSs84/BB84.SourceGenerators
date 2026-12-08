@@ -234,7 +234,7 @@ public sealed class AutoMapperGenerator : IIncrementalGenerator
 		{
 			sb.AppendLine($"if ({request.ParameterName} is null)");
 			sb.Indent();
-			sb.AppendLine($"throw new {TypeNames.ArgumentNullException}(nameof({request.ParameterName}));");
+			sb.AppendLine($"throw new {GlobalTypeNames.ArgumentNullException}(nameof({request.ParameterName}));");
 			sb.Outdent();
 			sb.AppendLine();
 		}
@@ -264,7 +264,7 @@ public sealed class AutoMapperGenerator : IIncrementalGenerator
 
 	private static string ToHintNamePart(string typeName)
 	{
-		char[] chars = typeName.Replace("global::", string.Empty).ToCharArray();
+		char[] chars = typeName.Replace(GlobalTypeNames.Prefix, string.Empty).ToCharArray();
 
 		for (int i = 0; i < chars.Length; i++)
 		{

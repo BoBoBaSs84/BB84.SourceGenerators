@@ -23,7 +23,7 @@ namespace TestNamespace
       /// <inheritdoc/>
       public bool Equals(Inner other)
       {
-        return System.Collections.Generic.EqualityComparer<int>.Default.Equals(Id, other.Id);
+        return global::System.Collections.Generic.EqualityComparer<int>.Default.Equals(Id, other.Id);
       }
 
       /// <inheritdoc/>

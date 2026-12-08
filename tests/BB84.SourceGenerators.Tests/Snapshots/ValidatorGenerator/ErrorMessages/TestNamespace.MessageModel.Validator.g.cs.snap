@@ -68,7 +68,7 @@ namespace TestNamespace
         errors[nameof(X)].Add("Not x");
       }
 
-      if (Mail != null && !new EmailAddressAttribute().IsValid(Mail))
+      if (Mail != null && !new global::System.ComponentModel.DataAnnotations.EmailAddressAttribute().IsValid(Mail))
       {
         if (!errors.ContainsKey(nameof(Mail)))
           errors[nameof(Mail)] = new List<string>();

@@ -12,15 +12,15 @@ namespace TestNamespace
 {
   public partial interface ICalculatorProvider
   {
-    /// <inheritdoc cref="TestNamespace.Calculator.Value"/>
+    /// <inheritdoc cref="global::TestNamespace.Calculator.Value"/>
     int Value { get; set; }
-    /// <inheritdoc cref="TestNamespace.Calculator.ReadOnlyValue"/>
+    /// <inheritdoc cref="global::TestNamespace.Calculator.ReadOnlyValue"/>
     int ReadOnlyValue { get; }
-    /// <inheritdoc cref="TestNamespace.Calculator.WriteOnlyValue"/>
+    /// <inheritdoc cref="global::TestNamespace.Calculator.WriteOnlyValue"/>
     int WriteOnlyValue {  set; }
-    /// <inheritdoc cref="TestNamespace.Calculator.Add(int, int)"/>
+    /// <inheritdoc cref="global::TestNamespace.Calculator.Add(int, int)"/>
     int Add(int a, int b);
-    /// <inheritdoc cref="TestNamespace.Calculator.Reset()"/>
+    /// <inheritdoc cref="global::TestNamespace.Calculator.Reset()"/>
     void Reset();
   }
 }

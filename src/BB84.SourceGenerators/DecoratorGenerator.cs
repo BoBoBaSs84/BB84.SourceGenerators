@@ -65,7 +65,7 @@ public sealed class DecoratorGenerator : IIncrementalGenerator
 			.Select(interfaceSymbol => CreateInterface(interfaceSymbol, primaryCovers))
 			.ToEquatableArray();
 
-		return GeneratorResult<DecoratorRequest>.FromRequest(new DecoratorRequest(type, primaryInterface.ToMinimalDisplayString(), interfaceInfos));
+		return GeneratorResult<DecoratorRequest>.FromRequest(new DecoratorRequest(type, primaryInterface.ToPropertyTypeDisplayString(), interfaceInfos));
 	}
 
 	private static DecoratorInterface CreateInterface(INamedTypeSymbol interfaceSymbol, HashSet<string> primaryCovers)
@@ -73,7 +73,7 @@ public sealed class DecoratorGenerator : IIncrementalGenerator
 		// Determine the inner accessor expression - cast if the interface is not covered by the primary interface type
 		string innerAccess = primaryCovers.Contains(interfaceSymbol.ToDisplayString())
 			? "_inner"
-			: $"(({interfaceSymbol.ToMinimalDisplayString()})_inner)";
+			: $"(({interfaceSymbol.ToPropertyTypeDisplayString()})_inner)";
 
 		List<DecoratorMethod> methods = [];
 		List<DecoratorProperty> properties = [];
@@ -85,10 +85,10 @@ public sealed class DecoratorGenerator : IIncrementalGenerator
 			{
 				case IMethodSymbol method when method.MethodKind == MethodKind.Ordinary:
 					methods.Add(new DecoratorMethod(
-						method.ReturnType.ToMinimalDisplayString(),
+						method.ReturnType.ToPropertyTypeDisplayString(),
 						method.Name,
 						GeneratorHelpers.GetTypeParameterList(method),
-						GeneratorHelpers.GetTypeParameterConstraints(method, t => t.ToMinimalDisplayString()),
+						GeneratorHelpers.GetTypeParameterConstraints(method, t => t.ToPropertyTypeDisplayString()),
 						GetParameterList(method),
 						GetArgumentList(method),
 						// Type arguments at the call site are the method's own type parameter names.
@@ -97,13 +97,13 @@ public sealed class DecoratorGenerator : IIncrementalGenerator
 					break;
 				case IPropertySymbol property:
 					properties.Add(new DecoratorProperty(
-						property.Type.ToMinimalDisplayString(),
+						property.Type.ToPropertyTypeDisplayString(),
 						property.Name,
 						property.GetMethod is not null && property.GetMethod.DeclaredAccessibility == Accessibility.Public,
 						property.SetMethod is not null && property.SetMethod.DeclaredAccessibility == Accessibility.Public));
 					break;
 				case IEventSymbol evt:
-					events.Add((evt.Type.ToMinimalDisplayString(), evt.Name));
+					events.Add((evt.Type.ToPropertyTypeDisplayString(), evt.Name));
 					break;
 			}
 		}
@@ -268,7 +268,7 @@ public sealed class DecoratorGenerator : IIncrementalGenerator
 		{
 			string modifier = GeneratorHelpers.GetRefKindModifier(param, includeIn: true, includeParams: false, includeRefReadOnly: true);
 
-			string typeName = param.Type.ToMinimalDisplayString();
+			string typeName = param.Type.ToPropertyTypeDisplayString();
 			parts.Add($"{modifier}{typeName} {param.Name}");
 		}
 

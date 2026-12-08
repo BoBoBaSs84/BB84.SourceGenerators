@@ -19,9 +19,9 @@ namespace BB84.SourceGenerators.Attributes
     /// The disposal order. Fields with non-zero values are disposed first in ascending order,
     /// followed by fields with order <c>0</c> (default) in source declaration order.
     /// </param>
-    [System.AttributeUsage(System.AttributeTargets.Field, Inherited = false, AllowMultiple = false)]
-    [System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
-    internal sealed class DisposeResourceAttribute(int order = 0) : System.Attribute
+    [global::System.AttributeUsage(global::System.AttributeTargets.Field, Inherited = false, AllowMultiple = false)]
+    [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
+    internal sealed class DisposeResourceAttribute(int order = 0) : global::System.Attribute
     {
         /// <summary>
         /// Gets the disposal order for this resource.

@@ -192,7 +192,7 @@ public sealed class ToStringGeneratorDriverTests
 	public partial record RecordModel { public int Id { get; set; } public string Name { get; set; } }", "partial record RecordModel");
 
 		Assert.Contains("partial record RecordModel", src);
-		Assert.Contains("protected virtual bool PrintMembers(System.Text.StringBuilder builder)", src);
+		Assert.Contains("protected virtual bool PrintMembers(global::System.Text.StringBuilder builder)", src);
 		Assert.Contains("bool appended = false;", src);
 		Assert.Contains("builder.Append($\"{nameof(Id)} = \");", src);
 		Assert.DoesNotContain("public override string ToString()", src);
@@ -232,7 +232,7 @@ public sealed class ToStringGeneratorDriverTests
 	[GenerateToString]
 	public partial record DerivedRecordModel : BaseRecordModel { public string Name { get; set; } }", "partial record DerivedRecordModel");
 
-		Assert.Contains("protected override bool PrintMembers(System.Text.StringBuilder builder)", src);
+		Assert.Contains("protected override bool PrintMembers(global::System.Text.StringBuilder builder)", src);
 		Assert.Contains("bool appended = base.PrintMembers(builder);", src);
 	}
 

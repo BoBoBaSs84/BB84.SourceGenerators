@@ -12,12 +12,6 @@ namespace BB84.SourceGenerators.Extensions;
 /// </summary>
 internal static class SymbolExtensions
 {
-	private static readonly SymbolDisplayFormat FullyQualifiedFormatWithoutGlobal =
-		SymbolDisplayFormat.FullyQualifiedFormat.WithGlobalNamespaceStyle(SymbolDisplayGlobalNamespaceStyle.OmittedAsContaining);
-
-	private static readonly SymbolDisplayFormat MinimallyQualifiedFormatWithoutGlobal =
-		SymbolDisplayFormat.MinimallyQualifiedFormat.WithGlobalNamespaceStyle(SymbolDisplayGlobalNamespaceStyle.OmittedAsContaining);
-
 	private static readonly SymbolDisplayFormat PropertyTypeFormat =
 		SymbolDisplayFormat.FullyQualifiedFormat.AddMiscellaneousOptions(SymbolDisplayMiscellaneousOptions.IncludeNullableReferenceTypeModifier);
 
@@ -31,18 +25,11 @@ internal static class SymbolExtensions
 		=> symbol.ToDisplayString(PropertyTypeFormat);
 
 	/// <summary>
-	/// Returns a fully qualified display string for the given symbol, omitting the global namespace as a containing namespace.
+	/// Returns a fully qualified display string for the given symbol, including the <c>global::</c> prefix
+	/// but without nullable annotations, suitable for emitting type references in generated code.
 	/// </summary>
 	/// <param name="symbol">The symbol for which to get the fully qualified display string.</param>
 	/// <returns>A fully qualified display string for the given symbol.</returns>
 	internal static string ToFullyQualifiedDisplayString(this ISymbol symbol)
-		=> symbol.ToDisplayString(FullyQualifiedFormatWithoutGlobal);
-
-	/// <summary>
-	/// Returns a minimally qualified display string for the given symbol, omitting the global namespace as a containing namespace.
-	/// </summary>
-	/// <param name="symbol">The symbol for which to get the minimally qualified display string.</param>
-	/// <returns>A minimally qualified display string for the given symbol.</returns>
-	internal static string ToMinimalDisplayString(this ISymbol symbol)
-		=> symbol.ToDisplayString(MinimallyQualifiedFormatWithoutGlobal);
+		=> symbol.ToDisplayString(SymbolDisplayFormat.FullyQualifiedFormat);
 }

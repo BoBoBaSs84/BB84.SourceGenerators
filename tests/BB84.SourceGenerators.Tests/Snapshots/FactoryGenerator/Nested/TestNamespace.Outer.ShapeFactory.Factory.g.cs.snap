@@ -16,17 +16,17 @@ namespace TestNamespace
     public partial class ShapeFactory
     {
       /// <summary>
-      /// Creates an instance of <see cref="IShape"/> based on the specified key.
+      /// Creates an instance of <see cref="global::TestNamespace.IShape"/> based on the specified key.
       /// </summary>
       /// <param name="key">The key identifying the implementation to create.</param>
-      /// <returns>A new instance of <see cref="IShape"/>.</returns>
-      /// <exception cref="System.ArgumentException">Thrown when the key does not match any known implementation.</exception>
-      public static TestNamespace.IShape Create(string key)
+      /// <returns>A new instance of <see cref="global::TestNamespace.IShape"/>.</returns>
+      /// <exception cref="global::System.ArgumentException">Thrown when the key does not match any known implementation.</exception>
+      public static global::TestNamespace.IShape Create(string key)
       {
         return key switch
         {
-          "Circle" => new TestNamespace.Circle(),
-          _ => throw new System.ArgumentException($"No implementation registered for key '{{key}}'.", nameof(key)),
+          "Circle" => new global::TestNamespace.Circle(),
+          _ => throw new global::System.ArgumentException($"No implementation registered for key '{{key}}'.", nameof(key)),
         };
       }
 
@@ -34,7 +34,7 @@ namespace TestNamespace
       /// Gets all registered factory keys.
       /// </summary>
       /// <returns>An enumerable of all registered keys.</returns>
-      public static System.Collections.Generic.IEnumerable<string> GetKeys()
+      public static global::System.Collections.Generic.IEnumerable<string> GetKeys()
       {
         yield return "Circle";
       }

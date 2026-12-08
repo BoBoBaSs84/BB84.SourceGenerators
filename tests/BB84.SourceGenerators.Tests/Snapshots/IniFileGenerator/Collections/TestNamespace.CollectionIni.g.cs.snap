@@ -64,7 +64,7 @@ namespace TestNamespace
           else if (string.Equals(key, "Ratios", StringComparison.OrdinalIgnoreCase))
             result.Collections.Ratios = value.Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries).Select(e => double.Parse(e.Trim(), NumberStyles.Float | NumberStyles.AllowThousands, CultureInfo.InvariantCulture)).ToArray();
           else if (string.Equals(key, "Durations", StringComparison.OrdinalIgnoreCase))
-            result.Collections.Durations = value.Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries).Select(e => TimeSpan.Parse(e.Trim(), CultureInfo.InvariantCulture)).ToList();
+            result.Collections.Durations = value.Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries).Select(e => global::System.TimeSpan.Parse(e.Trim(), CultureInfo.InvariantCulture)).ToList();
           else if (string.Equals(key, "Flags", StringComparison.OrdinalIgnoreCase))
             result.Collections.Flags = value.Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries).Select(e => bool.Parse(e.Trim().Trim() == "1" ? "true" : e.Trim().Trim() == "0" ? "false" : e.Trim())).ToList();
         }
@@ -109,7 +109,7 @@ namespace TestNamespace
       sb.AppendLine("Names=" + string.Join(",", (instance.Collections.Names ?? Enumerable.Empty<string>()).Select(e => e)));
       sb.AppendLine("Tags=" + string.Join(",", (instance.Collections.Tags ?? Array.Empty<string>()).Select(e => e)));
       sb.AppendLine("Ratios=" + string.Join(",", (instance.Collections.Ratios ?? Array.Empty<double>()).Select(e => e.ToString("R", CultureInfo.InvariantCulture))));
-      sb.AppendLine("Durations=" + string.Join(",", (instance.Collections.Durations ?? Enumerable.Empty<TimeSpan>()).Select(e => e.ToString("c", CultureInfo.InvariantCulture))));
+      sb.AppendLine("Durations=" + string.Join(",", (instance.Collections.Durations ?? Enumerable.Empty<global::System.TimeSpan>()).Select(e => e.ToString("c", CultureInfo.InvariantCulture))));
       sb.AppendLine("Flags=" + string.Join(",", (instance.Collections.Flags ?? Enumerable.Empty<bool>()).Select(e => (e ? "true" : "false"))));
 
       return sb.ToString();

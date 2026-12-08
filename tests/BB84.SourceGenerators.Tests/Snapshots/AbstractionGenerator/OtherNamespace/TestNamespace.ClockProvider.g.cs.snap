@@ -14,10 +14,10 @@ namespace TestNamespace
 {
   internal partial class ClockProvider : IClockProvider
   {
-    /// <inheritdoc cref="TestNamespace.Clock.Ticks"/>
-    public long Ticks { get => TestNamespace.Clock.Ticks; set => TestNamespace.Clock.Ticks = value; }
+    /// <inheritdoc cref="global::TestNamespace.Clock.Ticks"/>
+    public long Ticks { get => global::TestNamespace.Clock.Ticks; set => global::TestNamespace.Clock.Ticks = value; }
     /// <inheritdoc/>
     public long Now()
-      => TestNamespace.Clock.Now();
+      => global::TestNamespace.Clock.Now();
   }
 }

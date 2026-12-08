@@ -13,11 +13,9 @@ namespace BB84.SourceGenerators.Requests;
 /// </summary>
 /// <param name="Type">The factory class to extend.</param>
 /// <param name="InterfaceFullName">The fully qualified name of the target interface.</param>
-/// <param name="InterfaceShortName">The minimally qualified name of the target interface.</param>
 /// <param name="Implementations">The fully qualified implementation type names and their keys, in discovery order.</param>
 internal sealed record FactoryRequest(
 	TypeTargetInfo Type,
 	string InterfaceFullName,
-	string InterfaceShortName,
 	EquatableArray<(string TypeName, string Key)> Implementations
 	);

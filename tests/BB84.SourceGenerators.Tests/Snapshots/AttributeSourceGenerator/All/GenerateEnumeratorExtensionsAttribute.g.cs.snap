@@ -25,9 +25,9 @@ namespace BB84.SourceGenerators.Attributes
     /// <item>For <c>[Flags]</c> enums, a method to format a combined value as separator-delimited member names.</item>
     /// </list>
     /// </summary>
-    [System.AttributeUsage(System.AttributeTargets.Enum, Inherited = false, AllowMultiple = false)]
-    [System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
-    internal sealed class GenerateEnumeratorExtensionsAttribute : System.Attribute
+    [global::System.AttributeUsage(global::System.AttributeTargets.Enum, Inherited = false, AllowMultiple = false)]
+    [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
+    internal sealed class GenerateEnumeratorExtensionsAttribute : global::System.Attribute
     {
     }
 }

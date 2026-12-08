@@ -14,16 +14,16 @@ namespace TestNamespace
   public partial class EmptyFactory
   {
     /// <summary>
-    /// Creates an instance of <see cref="IEmpty"/> based on the specified key.
+    /// Creates an instance of <see cref="global::TestNamespace.IEmpty"/> based on the specified key.
     /// </summary>
     /// <param name="key">The key identifying the implementation to create.</param>
-    /// <returns>A new instance of <see cref="IEmpty"/>.</returns>
-    /// <exception cref="System.ArgumentException">Thrown when the key does not match any known implementation.</exception>
-    public static TestNamespace.IEmpty Create(string key)
+    /// <returns>A new instance of <see cref="global::TestNamespace.IEmpty"/>.</returns>
+    /// <exception cref="global::System.ArgumentException">Thrown when the key does not match any known implementation.</exception>
+    public static global::TestNamespace.IEmpty Create(string key)
     {
       return key switch
       {
-        _ => throw new System.ArgumentException($"No implementation registered for key '{{key}}'.", nameof(key)),
+        _ => throw new global::System.ArgumentException($"No implementation registered for key '{{key}}'.", nameof(key)),
       };
     }
 
@@ -31,7 +31,7 @@ namespace TestNamespace
     /// Gets all registered factory keys.
     /// </summary>
     /// <returns>An enumerable of all registered keys.</returns>
-    public static System.Collections.Generic.IEnumerable<string> GetKeys()
+    public static global::System.Collections.Generic.IEnumerable<string> GetKeys()
     {
       yield break;
     }

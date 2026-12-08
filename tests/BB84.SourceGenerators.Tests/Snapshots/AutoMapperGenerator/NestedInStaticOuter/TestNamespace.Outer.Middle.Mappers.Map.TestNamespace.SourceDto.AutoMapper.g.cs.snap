@@ -17,9 +17,9 @@ namespace TestNamespace
     {
       public static partial class Mappers
       {
-        public static partial TestNamespace.TargetModel Map(TestNamespace.SourceDto source)
+        public static partial global::TestNamespace.TargetModel Map(global::TestNamespace.SourceDto source)
         {
-          return new TestNamespace.TargetModel
+          return new global::TestNamespace.TargetModel
           {
             Id = source.Id,
           };

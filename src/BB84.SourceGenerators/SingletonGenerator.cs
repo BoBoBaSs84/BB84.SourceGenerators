@@ -69,7 +69,7 @@ public sealed class SingletonGenerator : IIncrementalGenerator
 
 		if (useLazy)
 		{
-			sb.AppendLine($"private static readonly global::System.Lazy<{className}> _lazyInstance = new global::System.Lazy<{className}>(() => new {className}());");
+			sb.AppendLine($"private static readonly {GlobalTypeNames.Lazy}<{className}> _lazyInstance = new {GlobalTypeNames.Lazy}<{className}>(() => new {className}());");
 			sb.AppendLine();
 			AppendInstanceSummary(sb, className, instanceTypeCref);
 			sb.AppendLine($"public static {instanceTypeName} Instance => _lazyInstance.Value;");

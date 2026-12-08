@@ -30,9 +30,9 @@ namespace TestNamespace
       if (other.GetType() != GetType())
         return false;
 
-      return System.Collections.Generic.EqualityComparer<int>.Default.Equals(Id, other.Id)
-        && System.Collections.Generic.EqualityComparer<string>.Default.Equals(Name, other.Name)
-        && System.Collections.Generic.EqualityComparer<double>.Default.Equals(Value, other.Value);
+      return global::System.Collections.Generic.EqualityComparer<int>.Default.Equals(Id, other.Id)
+        && global::System.Collections.Generic.EqualityComparer<string>.Default.Equals(Name, other.Name)
+        && global::System.Collections.Generic.EqualityComparer<double>.Default.Equals(Value, other.Value);
     }
 
     /// <inheritdoc/>

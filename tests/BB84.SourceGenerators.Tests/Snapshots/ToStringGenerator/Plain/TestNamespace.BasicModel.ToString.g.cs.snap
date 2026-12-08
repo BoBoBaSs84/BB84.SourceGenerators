@@ -18,7 +18,7 @@ namespace TestNamespace
     /// <inheritdoc/>
     public override string ToString()
     {
-      System.Text.StringBuilder sb = new();
+      global::System.Text.StringBuilder sb = new();
       sb.Append("BasicModel { ");
       sb.Append($"{nameof(Id)} = ");
       sb.Append(Id);

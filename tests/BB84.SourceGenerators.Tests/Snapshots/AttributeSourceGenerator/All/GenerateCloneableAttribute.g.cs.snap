@@ -18,9 +18,9 @@ namespace BB84.SourceGenerators.Attributes
     /// also marked with <see cref = "GenerateCloneableAttribute"/> and collection properties, implementing <see cref = "ICloneable"/>.
     /// </summary>
     /// <param name = "excludeProperties">The property names to exclude from the generated clone methods.</param>
-    [System.AttributeUsage(System.AttributeTargets.Class | System.AttributeTargets.Struct, Inherited = false, AllowMultiple = false)]
-    [System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
-    internal sealed class GenerateCloneableAttribute(params string[] excludeProperties) : System.Attribute
+    [global::System.AttributeUsage(global::System.AttributeTargets.Class | global::System.AttributeTargets.Struct, Inherited = false, AllowMultiple = false)]
+    [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
+    internal sealed class GenerateCloneableAttribute(params string[] excludeProperties) : global::System.Attribute
     {
         /// <summary>
         /// Initializes a new instance of the <see cref = "GenerateCloneableAttribute"/> class.

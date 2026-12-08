@@ -16,9 +16,9 @@ namespace BB84.SourceGenerators.Attributes
     /// The class must implement at least one interface. The generated code delegates all interface
     /// members to an inner instance and exposes them as virtual methods for selective overriding.
     /// </summary>
-    [System.AttributeUsage(System.AttributeTargets.Class, Inherited = false, AllowMultiple = false)]
-    [System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
-    internal sealed class GenerateDecoratorAttribute : System.Attribute
+    [global::System.AttributeUsage(global::System.AttributeTargets.Class, Inherited = false, AllowMultiple = false)]
+    [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
+    internal sealed class GenerateDecoratorAttribute : global::System.Attribute
     {
     }
 }

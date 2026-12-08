@@ -59,7 +59,7 @@ namespace TestNamespace
 		Assert.IsEmpty(diagnostics.Where(d => d.Severity == DiagnosticSeverity.Error));
 		Assert.IsNotEmpty(generatedSources);
 
-		string generated = generatedSources.First(s => s.Contains("partial TestNamespace.TargetModel Map("));
+		string generated = generatedSources.First(s => s.Contains("partial global::TestNamespace.TargetModel Map("));
 		Assert.Contains("Id = source.Id", generated);
 		Assert.Contains("Name = source.Name", generated);
 	}
@@ -97,7 +97,7 @@ namespace TestNamespace
 		Assert.IsEmpty(diagnostics.Where(d => d.Severity == DiagnosticSeverity.Error));
 		Assert.IsNotEmpty(generatedSources);
 
-		string generated = generatedSources.First(s => s.Contains("partial TestNamespace.TargetModel Map("));
+		string generated = generatedSources.First(s => s.Contains("partial global::TestNamespace.TargetModel Map("));
 		Assert.Contains("Name = source.CustomerName", generated);
 	}
 
@@ -163,9 +163,9 @@ namespace TestNamespace
 		Assert.IsEmpty(diagnostics.Where(d => d.Severity == DiagnosticSeverity.Error));
 		Assert.IsNotEmpty(generatedSources);
 
-		string generated = generatedSources.First(s => s.Contains("partial TestNamespace.TargetModel Map("));
+		string generated = generatedSources.First(s => s.Contains("partial global::TestNamespace.TargetModel Map("));
 		Assert.Contains("if (source is null)", generated);
-		Assert.Contains("throw new System.ArgumentNullException(nameof(source))", generated);
+		Assert.Contains("throw new global::System.ArgumentNullException(nameof(source))", generated);
 	}
 
 	[TestMethod]
@@ -294,7 +294,7 @@ namespace TestNamespace
 		Assert.IsEmpty(diagnostics.Where(d => d.Severity == DiagnosticSeverity.Error));
 		Assert.IsNotEmpty(generatedSources);
 
-		string generated = generatedSources.First(s => s.Contains("partial TestNamespace.TargetModel Map("));
+		string generated = generatedSources.First(s => s.Contains("partial global::TestNamespace.TargetModel Map("));
 		Assert.Contains("Id = source.Id", generated);
 		Assert.Contains("Name = source.Name", generated);
 	}

@@ -17,7 +17,7 @@ namespace BB84.SourceGenerators.Attributes
     /// <see cref = "GenerateNotificationsAttribute"/> source generator. Partial properties marked with this
     /// attribute are implemented as plain properties without change notification.
     /// </summary>
-    [System.AttributeUsage(System.AttributeTargets.Field | System.AttributeTargets.Property, Inherited = false, AllowMultiple = false)]
-    [System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
-    internal sealed class ExcludeFromNotificationAttribute : System.Attribute;
+    [global::System.AttributeUsage(global::System.AttributeTargets.Field | global::System.AttributeTargets.Property, Inherited = false, AllowMultiple = false)]
+    [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
+    internal sealed class ExcludeFromNotificationAttribute : global::System.Attribute;
 }

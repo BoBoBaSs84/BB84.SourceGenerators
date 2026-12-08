@@ -17,9 +17,9 @@ namespace BB84.SourceGenerators.Attributes
     /// <see cref = "GenerateNotificationsAttribute"/> and <see cref = "ActionCommandAttribute"/>.
     /// </summary>
     /// <param name = "commandNames">The names of the commands to notify.</param>
-    [System.AttributeUsage(System.AttributeTargets.Field | System.AttributeTargets.Property, Inherited = false, AllowMultiple = false)]
-    [System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
-    internal sealed class NotifyCanExecuteChangedAttribute(params string[] commandNames) : System.Attribute
+    [global::System.AttributeUsage(global::System.AttributeTargets.Field | global::System.AttributeTargets.Property, Inherited = false, AllowMultiple = false)]
+    [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
+    internal sealed class NotifyCanExecuteChangedAttribute(params string[] commandNames) : global::System.Attribute
     {
         /// <summary>
         /// Gets the names of the commands to notify.

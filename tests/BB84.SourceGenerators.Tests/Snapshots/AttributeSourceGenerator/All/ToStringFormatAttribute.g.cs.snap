@@ -16,9 +16,9 @@ namespace BB84.SourceGenerators.Attributes
     /// The format string is passed to the property's <c>ToString(string)</c> method at runtime.
     /// </summary>
     /// <param name = "format">The format string to use (e.g., <c>"yyyy-MM-dd"</c> for dates or <c>"C2"</c> for currency).</param>
-    [System.AttributeUsage(System.AttributeTargets.Property, Inherited = false, AllowMultiple = false)]
-    [System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
-    internal sealed class ToStringFormatAttribute(string format) : System.Attribute
+    [global::System.AttributeUsage(global::System.AttributeTargets.Property, Inherited = false, AllowMultiple = false)]
+    [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
+    internal sealed class ToStringFormatAttribute(string format) : global::System.Attribute
     {
         /// <summary>
         /// Gets the format string to use for the property in the generated <c>ToString()</c> output.

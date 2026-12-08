@@ -45,6 +45,8 @@ public sealed class IniFileGenerator : IIncrementalGenerator
 	private const int MaxSectionDepth = 8;
 	private static readonly string[] LineBreakSeparators = ["\r\n", "\n"];
 
+	private const string SystemTypePrefix = GlobalTypeNames.Prefix + NamespaceNames.System + ".";
+
 	private static readonly IniTypeFormat FallbackTypeFormat = new(SpecialType.None, v => v, x => $"{x}?.ToString() ?? string.Empty");
 
 	private static readonly Dictionary<string, IniTypeFormat> TypeFormats = new(StringComparer.Ordinal)
@@ -56,10 +58,10 @@ public sealed class IniFileGenerator : IIncrementalGenerator
 		["double"] = ConversionFormat(SpecialType.System_Double, "double", ValueConversionKind.FloatingPoint),
 		["decimal"] = ConversionFormat(SpecialType.System_Decimal, "decimal", ValueConversionKind.Decimal),
 		["bool"] = ConversionFormat(SpecialType.System_Boolean, "bool", ValueConversionKind.Boolean),
-		["DateTime"] = ConversionFormat(SpecialType.System_DateTime, "DateTime", ValueConversionKind.DateTime),
-		["DateTimeOffset"] = ConversionFormat(SpecialType.None, "DateTimeOffset", ValueConversionKind.DateTimeOffset),
-		["Guid"] = ConversionFormat(SpecialType.None, "Guid", ValueConversionKind.Guid),
-		["TimeSpan"] = ConversionFormat(SpecialType.None, "TimeSpan", ValueConversionKind.TimeSpan),
+		[SystemTypePrefix + "DateTime"] = ConversionFormat(SpecialType.System_DateTime, SystemTypePrefix + "DateTime", ValueConversionKind.DateTime),
+		[SystemTypePrefix + "DateTimeOffset"] = ConversionFormat(SpecialType.None, SystemTypePrefix + "DateTimeOffset", ValueConversionKind.DateTimeOffset),
+		[SystemTypePrefix + "Guid"] = ConversionFormat(SpecialType.None, SystemTypePrefix + "Guid", ValueConversionKind.Guid),
+		[SystemTypePrefix + "TimeSpan"] = ConversionFormat(SpecialType.None, SystemTypePrefix + "TimeSpan", ValueConversionKind.TimeSpan),
 	};
 
 	private static readonly Dictionary<SpecialType, string> SimpleTypeNames = TypeFormats
@@ -517,7 +519,7 @@ public sealed class IniFileGenerator : IIncrementalGenerator
 		=> GetTypeFormat(elementTypeName).Parse(variableName);
 
 	private static string GetSimpleTypeName(ITypeSymbol type)
-		=> SimpleTypeNames.TryGetValue(type.SpecialType, out string? name) ? name : type.ToMinimalDisplayString();
+		=> SimpleTypeNames.TryGetValue(type.SpecialType, out string? name) ? name : type.ToFullyQualifiedDisplayString();
 
 	private static IniTypeFormat GetTypeFormat(string? typeName)
 		=> typeName is not null && TypeFormats.TryGetValue(typeName, out IniTypeFormat? format) ? format : FallbackTypeFormat;

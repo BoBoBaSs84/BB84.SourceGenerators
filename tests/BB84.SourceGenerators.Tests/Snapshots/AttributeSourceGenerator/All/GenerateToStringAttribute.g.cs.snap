@@ -39,9 +39,9 @@ namespace BB84.SourceGenerators.Attributes
     /// included in the <c>ToString()</c> override.
     /// </summary>
     /// <param name = "excludeProperties">The property names to exclude from the generated <c>ToString()</c> output.</param>
-    [System.AttributeUsage(System.AttributeTargets.Class | System.AttributeTargets.Struct, Inherited = false, AllowMultiple = false)]
-    [System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
-    internal sealed class GenerateToStringAttribute(params string[] excludeProperties) : System.Attribute
+    [global::System.AttributeUsage(global::System.AttributeTargets.Class | global::System.AttributeTargets.Struct, Inherited = false, AllowMultiple = false)]
+    [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
+    internal sealed class GenerateToStringAttribute(params string[] excludeProperties) : global::System.Attribute
     {
         /// <summary>
         /// Initializes a new instance of the <see cref = "GenerateToStringAttribute"/> class.

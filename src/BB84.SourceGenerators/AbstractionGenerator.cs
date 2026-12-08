@@ -6,6 +6,7 @@
 using System.Collections.Immutable;
 
 using BB84.SourceGenerators.Attributes;
+using BB84.SourceGenerators.Extensions;
 using BB84.SourceGenerators.Helpers;
 using BB84.SourceGenerators.Models;
 using BB84.SourceGenerators.Requests;
@@ -160,7 +161,7 @@ public sealed class AbstractionGenerator : IIncrementalGenerator
 	private static string CreateMethodUsing(INamedTypeSymbol targetType, IMethodSymbol methodSymbol)
 	{
 		IEnumerable<string> parameters = methodSymbol.Parameters.Select(p => $"{GetCallSiteModifier(p)}{p.Name}");
-		return $"{targetType}.{methodSymbol.Name}{GeneratorHelpers.GetTypeParameterList(methodSymbol)}({string.Join(", ", parameters)})";
+		return $"{targetType.ToFullyQualifiedDisplayString()}.{methodSymbol.Name}{GeneratorHelpers.GetTypeParameterList(methodSymbol)}({string.Join(", ", parameters)})";
 	}
 
 	/// <summary>
@@ -174,10 +175,10 @@ public sealed class AbstractionGenerator : IIncrementalGenerator
 	/// </returns>
 	private static string CreateMethodSignature(IMethodSymbol methodSymbol)
 	{
-		IEnumerable<string> parameters = methodSymbol.Parameters.Select(p => $"{GetParameterModifier(p)}{p.Type} {p.Name}");
+		IEnumerable<string> parameters = methodSymbol.Parameters.Select(p => $"{GetParameterModifier(p)}{p.Type.ToPropertyTypeDisplayString()} {p.Name}");
 		string typeParameters = GeneratorHelpers.GetTypeParameterList(methodSymbol);
-		string constraints = GeneratorHelpers.GetTypeParameterConstraints(methodSymbol, t => t.ToDisplayString());
-		return $"{methodSymbol.ReturnType} {methodSymbol.Name}{typeParameters}({string.Join(", ", parameters)}){constraints}";
+		string constraints = GeneratorHelpers.GetTypeParameterConstraints(methodSymbol, t => t.ToPropertyTypeDisplayString());
+		return $"{methodSymbol.ReturnType.ToPropertyTypeDisplayString()} {methodSymbol.Name}{typeParameters}({string.Join(", ", parameters)}){constraints}";
 	}
 
 	/// <summary>
@@ -188,7 +189,7 @@ public sealed class AbstractionGenerator : IIncrementalGenerator
 	private static string CreateAbstractionPropertySignature(IPropertySymbol propertySymbol)
 	{
 		string accessors = GetPropertyAccessors(propertySymbol);
-		return $"{propertySymbol.Type} {propertySymbol.Name} {{{accessors}}}";
+		return $"{propertySymbol.Type.ToPropertyTypeDisplayString()} {propertySymbol.Name} {{{accessors}}}";
 	}
 
 	/// <summary>
@@ -200,12 +201,12 @@ public sealed class AbstractionGenerator : IIncrementalGenerator
 	private static string CreateImplementationPropertySignature(INamedTypeSymbol targetType, IPropertySymbol propertySymbol)
 	{
 		string getter = propertySymbol.GetMethod != null && propertySymbol.GetMethod.DeclaredAccessibility == Accessibility.Public
-			? $"get => {targetType}.{propertySymbol.Name};"
+			? $"get => {targetType.ToFullyQualifiedDisplayString()}.{propertySymbol.Name};"
 			: string.Empty;
 		string setter = propertySymbol.SetMethod != null && propertySymbol.SetMethod.DeclaredAccessibility == Accessibility.Public
-			? $" set => {targetType}.{propertySymbol.Name} = value;"
+			? $" set => {targetType.ToFullyQualifiedDisplayString()}.{propertySymbol.Name} = value;"
 			: string.Empty;
-		return $"public {propertySymbol.Type} {propertySymbol.Name} {{ {getter}{setter} }}";
+		return $"public {propertySymbol.Type.ToPropertyTypeDisplayString()} {propertySymbol.Name} {{ {getter}{setter} }}";
 	}
 
 	/// <summary>
@@ -233,7 +234,7 @@ public sealed class AbstractionGenerator : IIncrementalGenerator
 	/// A string containing the XML documentation comment that references the target property using <c>&lt;inheritdoc&gt;</c>.
 	/// </returns>
 	private static string CreatePropertyComment(INamedTypeSymbol targetType, IPropertySymbol propertySymbol)
-		=> $"/// <inheritdoc cref=\"{targetType}.{propertySymbol.Name}\"/>";
+		=> $"/// <inheritdoc cref=\"{targetType.ToFullyQualifiedDisplayString()}.{propertySymbol.Name}\"/>";
 
 	/// <summary>
 	/// Generates an XML documentation comment that inherits documentation from the specified target method.
@@ -247,7 +248,7 @@ public sealed class AbstractionGenerator : IIncrementalGenerator
 	{
 		IEnumerable<string> parameters = methodSymbol.Parameters.Select(p => $"{GetCrefParameterModifier(p)}{GetCrefTypeName(p.Type)}");
 		string typeParameters = GeneratorHelpers.GetTypeParameterList(methodSymbol).Replace('<', '{').Replace('>', '}');
-		return $"/// <inheritdoc cref=\"{targetType}.{methodSymbol.Name}{typeParameters}({string.Join(", ", parameters)})\"/>";
+		return $"/// <inheritdoc cref=\"{targetType.ToFullyQualifiedDisplayString()}.{methodSymbol.Name}{typeParameters}({string.Join(", ", parameters)})\"/>";
 	}
 
 	/// <summary>
@@ -258,7 +259,7 @@ public sealed class AbstractionGenerator : IIncrementalGenerator
 	/// <returns>A cref-safe type name string.</returns>
 	private static string GetCrefTypeName(ITypeSymbol type)
 		=> type.WithNullableAnnotation(NullableAnnotation.NotAnnotated)
-			.ToDisplayString()
+			.ToFullyQualifiedDisplayString()
 			.Replace('<', '{')
 			.Replace('>', '}');
 

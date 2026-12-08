@@ -16,9 +16,9 @@ namespace BB84.SourceGenerators.Attributes
     /// When this attribute is not present, the class name is used as the factory key.
     /// </summary>
     /// <param name = "key">The custom key to use for this implementation in the generated factory.</param>
-    [System.AttributeUsage(System.AttributeTargets.Class, Inherited = false, AllowMultiple = false)]
-    [System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
-    internal sealed class GenerateFactoryKeyAttribute(string key) : System.Attribute
+    [global::System.AttributeUsage(global::System.AttributeTargets.Class, Inherited = false, AllowMultiple = false)]
+    [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
+    internal sealed class GenerateFactoryKeyAttribute(string key) : global::System.Attribute
     {
         /// <summary>
         /// Gets the custom key for this implementation.

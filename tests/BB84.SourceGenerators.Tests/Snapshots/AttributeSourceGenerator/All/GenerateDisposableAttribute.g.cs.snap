@@ -25,9 +25,9 @@ namespace BB84.SourceGenerators.Attributes
     /// When <see langword="true"/>, additionally implements <see cref = "IAsyncDisposable"/>
     /// with <c>DisposeAsync()</c> and <c>DisposeAsyncCore()</c>.
     /// </param>
-    [System.AttributeUsage(System.AttributeTargets.Class, Inherited = false, AllowMultiple = false)]
-    [System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
-    internal sealed class GenerateDisposableAttribute(bool generateFinalizer = false, bool async = false) : System.Attribute
+    [global::System.AttributeUsage(global::System.AttributeTargets.Class, Inherited = false, AllowMultiple = false)]
+    [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
+    internal sealed class GenerateDisposableAttribute(bool generateFinalizer = false, bool async = false) : global::System.Attribute
     {
         /// <summary>
         /// Gets a value indicating whether a finalizer should be generated.

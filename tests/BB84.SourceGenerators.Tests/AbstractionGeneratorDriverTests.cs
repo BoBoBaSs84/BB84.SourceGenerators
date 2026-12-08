@@ -280,11 +280,11 @@ namespace TestNamespace
 		string abstraction = generated.First(s => s.Contains("partial interface IStoreProvider"));
 		string impl = generated.First(s => s.Contains("partial class StoreProvider"));
 
-		Assert.Contains("/// <inheritdoc cref=\"TestNamespace.Store.Echo{T}(T)\"/>", abstraction);
+		Assert.Contains("/// <inheritdoc cref=\"global::TestNamespace.Store.Echo{T}(T)\"/>", abstraction);
 		Assert.Contains("T Echo<T>(T value) where T : class;", abstraction);
-		Assert.Contains("TKey Pick<TKey, TValue>(TKey key, TValue value) where TKey : System.IComparable<TKey>, new() where TValue : struct;", abstraction);
-		Assert.Contains("=> TestNamespace.Store.Echo<T>(value);", impl);
-		Assert.Contains("=> TestNamespace.Store.Pick<TKey, TValue>(key, value);", impl);
+		Assert.Contains("TKey Pick<TKey, TValue>(TKey key, TValue value) where TKey : global::System.IComparable<TKey>, new() where TValue : struct;", abstraction);
+		Assert.Contains("=> global::TestNamespace.Store.Echo<T>(value);", impl);
+		Assert.Contains("=> global::TestNamespace.Store.Pick<TKey, TValue>(key, value);", impl);
 
 		// Only the abstraction output: the injected attributes need references this minimal set lacks on net472.
 		// CS1574: unresolvable cref in the generated <inheritdoc>.

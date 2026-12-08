@@ -37,9 +37,9 @@ namespace BB84.SourceGenerators.Attributes
     /// Indicates whether notifying properties should be generated for the assignable fields. When
     /// <see langword="false"/>, only partial properties are implemented and fields are left untouched.
     /// </param>
-    [System.AttributeUsage(System.AttributeTargets.Class, Inherited = false, AllowMultiple = false)]
-    [System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
-    internal sealed class GenerateNotificationsAttribute(bool propertyChanged = true, bool propertyChanging = true, bool hasChanged = false, bool partialMethods = false, bool fields = true) : System.Attribute
+    [global::System.AttributeUsage(global::System.AttributeTargets.Class, Inherited = false, AllowMultiple = false)]
+    [global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]
+    internal sealed class GenerateNotificationsAttribute(bool propertyChanged = true, bool propertyChanging = true, bool hasChanged = false, bool partialMethods = false, bool fields = true) : global::System.Attribute
     {
         /// <summary>
         /// Indicates whether the <see cref = "System.ComponentModel.INotifyPropertyChanged"/> interface should be implemented.

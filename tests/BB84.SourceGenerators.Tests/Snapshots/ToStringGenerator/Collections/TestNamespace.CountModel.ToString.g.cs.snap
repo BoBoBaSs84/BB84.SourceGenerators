@@ -20,7 +20,7 @@ namespace TestNamespace
     {
       string items = Items == null ? "null" : "Count = " + Items.Count;
       string array = Array == null ? "null" : "Count = " + Array.Length;
-      System.Text.StringBuilder sb = new();
+      global::System.Text.StringBuilder sb = new();
       sb.Append("CountModel { ");
       sb.Append($"{nameof(Items)} = ");
       sb.Append(items);

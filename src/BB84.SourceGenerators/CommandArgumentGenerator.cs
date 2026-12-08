@@ -142,7 +142,7 @@ public sealed class CommandArgumentGenerator : IIncrementalGenerator
 			sb.AppendLine($"/// <param name=\"{option.ParameterName.TrimStart('@')}\">The value of the <c>{option.OptionName}</c> option.</param>");
 
 		if (request.SetsRequiredMembers)
-			sb.AppendLine("[global::System.Diagnostics.CodeAnalysis.SetsRequiredMembers]");
+			sb.AppendLine($"[{GlobalTypeNames.SetsRequiredMembers}]");
 
 		sb.AppendLine($"private {typeName}({string.Join(", ", request.Options.Select(static o => $"{o.TypeName} {o.ParameterName}"))})");
 		sb.OpenBrace();

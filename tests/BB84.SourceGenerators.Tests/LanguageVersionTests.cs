@@ -35,7 +35,7 @@ public sealed class LanguageVersionTests
 		$"{nameof(NotificationsGenerator)}/PartialProperties",
 	];
 
-	private static readonly Generator[] Generators =
+	internal static readonly Generator[] Generators =
 	[
 		new(nameof(AbstractionGenerator), SnapshotCases.Abstraction, () => [new AbstractionGenerator()]),
 		new(nameof(ActionCommandGenerator), SnapshotCases.ActionCommand, () => [new NotificationsGenerator(), new ActionCommandGenerator()]),
@@ -90,6 +90,6 @@ public sealed class LanguageVersionTests
 			.Select(static d => $"{d.Id} {d.Location.GetLineSpan()}: {d.GetMessage(System.Globalization.CultureInfo.InvariantCulture)}")];
 	}
 
-	private sealed record Generator(string Name, IReadOnlyDictionary<string, SnapshotCase> Cases, Func<IIncrementalGenerator[]> Create);
+	internal sealed record Generator(string Name, IReadOnlyDictionary<string, SnapshotCase> Cases, Func<IIncrementalGenerator[]> Create);
 #endif
 }

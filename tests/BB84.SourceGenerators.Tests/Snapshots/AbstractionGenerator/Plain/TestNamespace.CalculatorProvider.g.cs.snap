@@ -12,17 +12,17 @@ namespace TestNamespace
 {
   internal partial class CalculatorProvider : ICalculatorProvider
   {
-    /// <inheritdoc cref="TestNamespace.Calculator.Value"/>
-    public int Value { get => TestNamespace.Calculator.Value; set => TestNamespace.Calculator.Value = value; }
-    /// <inheritdoc cref="TestNamespace.Calculator.ReadOnlyValue"/>
-    public int ReadOnlyValue { get => TestNamespace.Calculator.ReadOnlyValue; }
-    /// <inheritdoc cref="TestNamespace.Calculator.WriteOnlyValue"/>
-    public int WriteOnlyValue {  set => TestNamespace.Calculator.WriteOnlyValue = value; }
+    /// <inheritdoc cref="global::TestNamespace.Calculator.Value"/>
+    public int Value { get => global::TestNamespace.Calculator.Value; set => global::TestNamespace.Calculator.Value = value; }
+    /// <inheritdoc cref="global::TestNamespace.Calculator.ReadOnlyValue"/>
+    public int ReadOnlyValue { get => global::TestNamespace.Calculator.ReadOnlyValue; }
+    /// <inheritdoc cref="global::TestNamespace.Calculator.WriteOnlyValue"/>
+    public int WriteOnlyValue {  set => global::TestNamespace.Calculator.WriteOnlyValue = value; }
     /// <inheritdoc/>
     public int Add(int a, int b)
-      => TestNamespace.Calculator.Add(a, b);
+      => global::TestNamespace.Calculator.Add(a, b);
     /// <inheritdoc/>
     public void Reset()
-      => TestNamespace.Calculator.Reset();
+      => global::TestNamespace.Calculator.Reset();
   }
 }

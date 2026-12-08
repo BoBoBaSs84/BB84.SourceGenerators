@@ -22,8 +22,8 @@ namespace TestNamespace
       {
         private string? _name;
         private int?? _age;
-        private System.Collections.Generic.List<string>? _tags;
-        private System.Collections.Generic.Dictionary<string, System.Collections.Generic.List<int>> _map = default!;
+        private global::System.Collections.Generic.List<string>? _tags;
+        private global::System.Collections.Generic.Dictionary<string, global::System.Collections.Generic.List<int>> _map = default!;
 
         /// <summary>
         /// Sets the value for the <see cref="Inner.Name"/> property.
@@ -52,7 +52,7 @@ namespace TestNamespace
         /// </summary>
         /// <param name="value">The value to set.</param>
         /// <returns>The current builder instance.</returns>
-        public InnerBuilder WithTags(System.Collections.Generic.List<string>? value)
+        public InnerBuilder WithTags(global::System.Collections.Generic.List<string>? value)
         {
           _tags = value;
           return this;
@@ -63,7 +63,7 @@ namespace TestNamespace
         /// </summary>
         /// <param name="value">The value to set.</param>
         /// <returns>The current builder instance.</returns>
-        public InnerBuilder WithMap(System.Collections.Generic.Dictionary<string, System.Collections.Generic.List<int>> value)
+        public InnerBuilder WithMap(global::System.Collections.Generic.Dictionary<string, global::System.Collections.Generic.List<int>> value)
         {
           _map = value;
           return this;
