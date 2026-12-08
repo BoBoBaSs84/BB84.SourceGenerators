@@ -106,6 +106,16 @@ public sealed class BuilderGeneratorTests
 
 		Assert.AreEqual(default, model);
 	}
+
+	[TestMethod]
+	public void BuildShouldSetNullableValueTypeProperty()
+	{
+		BuilderTestModel withValue = new BuilderTestModelBuilder().WithStock(5).Build();
+		BuilderTestModel withNull = new BuilderTestModelBuilder().WithStock(null).Build();
+
+		Assert.AreEqual(5, withValue.Stock);
+		Assert.IsNull(withNull.Stock);
+	}
 }
 
 [GenerateBuilder]
@@ -124,4 +134,5 @@ public partial class BuilderTestModel
 	public string? Description { get; set; }
 	public double Price { get; set; }
 	public bool IsActive { get; set; }
+	public int? Stock { get; set; }
 }

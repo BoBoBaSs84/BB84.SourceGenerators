@@ -74,7 +74,8 @@ public sealed class BuilderGenerator : IIncrementalGenerator
 			.. properties.Select(static prop => (
 				prop,
 				NamingHelpers.PropertyNameToFieldName(prop.Name),
-				prop.IsReferenceType && prop.IsNullable ? $"{prop.TypeName}?" : prop.TypeName))
+				// Nullable<T> already renders with its "?" suffix
+				prop.IsReferenceType && prop.IsNullable && !prop.TypeName.EndsWith("?", StringComparison.Ordinal) ? $"{prop.TypeName}?" : prop.TypeName))
 		];
 
 		// Fields
