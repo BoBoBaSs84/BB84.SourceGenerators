@@ -16,6 +16,7 @@ namespace BB84.SourceGenerators.Requests;
 /// <param name="Arguments">The argument list of the delegating call.</param>
 /// <param name="TypeArguments">The type argument list of the delegating call, or an empty string.</param>
 /// <param name="IsVoid">Indicates whether the method returns <see langword="void"/>.</param>
+/// <param name="ResultName">The name of the local that holds the delegating call's result, distinct from every parameter name.</param>
 internal sealed record DecoratorMethod(
 	string ReturnType,
 	string Name,
@@ -24,5 +25,6 @@ internal sealed record DecoratorMethod(
 	string Parameters,
 	string Arguments,
 	string TypeArguments,
-	bool IsVoid
+	bool IsVoid,
+	string ResultName
 	);

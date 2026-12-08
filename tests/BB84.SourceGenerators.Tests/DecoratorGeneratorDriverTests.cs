@@ -235,6 +235,45 @@ namespace TestNamespace
 		Assert.IsEmpty(output.GetDiagnostics().Where(d => d.Severity == DiagnosticSeverity.Error && d.Location.SourceTree == generatedTree));
 	}
 
+	[TestMethod]
+	public void RefKindParametersShouldCompileInGeneratedFile()
+	{
+		const string source = @"
+using BB84.SourceGenerators.Attributes;
+
+namespace TestNamespace
+{
+	public interface IModifiers
+	{
+		bool TryParse(string text, out int result);
+		int Pick(int result, int _result);
+		void ByRef(ref int x);
+		void ByIn(in int x);
+		void ByRefReadOnly(ref readonly int x);
+	}
+
+	[GenerateDecorator]
+	public partial class ModifiersDecorator : IModifiers { }
+}";
+
+		CSharpCompilation compilation = CSharpCompilation.Create(
+			assemblyName: "DecoratorDriverTestAssembly",
+			syntaxTrees: [CSharpSyntaxTree.ParseText(source)],
+			references: References,
+			options: new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary));
+
+		_ = CSharpGeneratorDriver.Create(new AttributeSourceGenerator(), new DecoratorGenerator())
+			.RunGeneratorsAndUpdateCompilation(compilation, out Compilation output, out _);
+
+		SyntaxTree generatedTree = output.SyntaxTrees.Single(t => t.FilePath.EndsWith("ModifiersDecorator.Decorator.g.cs", StringComparison.Ordinal));
+		string generated = generatedTree.ToString();
+		Assert.Contains("public virtual void ByRefReadOnly(ref readonly int x)", generated);
+		Assert.Contains("_inner.ByRefReadOnly(in x);", generated);
+		Assert.Contains("bool _result = _inner.TryParse(text, out result);", generated);
+		Assert.Contains("int __result = _inner.Pick(result, _result);", generated);
+		Assert.IsEmpty(output.GetDiagnostics().Where(d => d.Severity == DiagnosticSeverity.Error && d.Location.SourceTree == generatedTree));
+	}
+
 	private static (ImmutableArray<Diagnostic> Diagnostics, string[] GeneratedSources) RunGenerator(string source)
 	{
 		SyntaxTree syntaxTree = CSharpSyntaxTree.ParseText(source);

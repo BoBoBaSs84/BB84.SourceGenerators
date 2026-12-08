@@ -45,9 +45,9 @@ namespace TestNamespace
     public virtual bool TryParse(string text, out int result)
     {
       OnTryParseExecuting();
-      bool result = _inner.TryParse(text, out result);
+      bool _result = _inner.TryParse(text, out result);
       OnTryParseExecuted();
-      return result;
+      return _result;
     }
 
     /// <inheritdoc/>
@@ -79,7 +79,7 @@ namespace TestNamespace
     public virtual void ByRefReadOnly(ref readonly int x)
     {
       OnByRefReadOnlyExecuting();
-      _inner.ByRefReadOnly(ref readonly x);
+      _inner.ByRefReadOnly(in x);
       OnByRefReadOnlyExecuted();
     }
   }
