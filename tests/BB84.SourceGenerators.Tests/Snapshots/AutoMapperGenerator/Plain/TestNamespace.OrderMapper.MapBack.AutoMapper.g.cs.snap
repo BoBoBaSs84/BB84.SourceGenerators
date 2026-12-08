@@ -13,7 +13,7 @@ namespace TestNamespace
 {
   public partial class OrderMapper
   {
-    internal partial SourceDto MapBack(TestNamespace.SourceDto source)
+    internal partial TestNamespace.SourceDto MapBack(TestNamespace.SourceDto source)
     {
       return new TestNamespace.SourceDto
       {

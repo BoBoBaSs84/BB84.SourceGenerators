@@ -67,6 +67,7 @@ public sealed class SnapshotTests
 	[DataRow("Nullable")]
 	[DataRow("PropertyDiagnostics")]
 	[DataRow("PartialDiagnostics")]
+	[DataRow("OtherNamespace")]
 	public void AutoMapper(string caseName)
 		=> Verify(nameof(AutoMapperGenerator), caseName, SnapshotCases.AutoMapper, new AutoMapperGenerator());
 

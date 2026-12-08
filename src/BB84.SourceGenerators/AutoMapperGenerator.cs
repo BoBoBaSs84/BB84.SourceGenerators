@@ -108,7 +108,6 @@ public sealed class AutoMapperGenerator : IIncrementalGenerator
 			sourceParameter.Name,
 			sourceType.ToFullyQualifiedDisplayString(),
 			targetType.ToFullyQualifiedDisplayString(),
-			targetType.ToMinimalDisplayString(),
 			sourceIsNullable,
 			mappings.ToEquatableArray()
 			);
@@ -228,7 +227,7 @@ public sealed class AutoMapperGenerator : IIncrementalGenerator
 		sb.OpenBrace();
 
 		string methodStaticKeyword = request.MethodIsStatic ? $"{Keywords.Static} " : string.Empty;
-		sb.AppendLine($"{request.MethodAccessibility} {methodStaticKeyword}partial {request.TargetTypeDisplayName} {request.MethodName}({request.SourceTypeFullName} {request.ParameterName})");
+		sb.AppendLine($"{request.MethodAccessibility} {methodStaticKeyword}partial {request.TargetTypeFullName} {request.MethodName}({request.SourceTypeFullName} {request.ParameterName})");
 		sb.OpenBrace();
 
 		if (request.SourceIsNullable)
