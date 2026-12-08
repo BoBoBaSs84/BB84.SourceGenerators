@@ -13,7 +13,7 @@ namespace TestNamespace
 {
   public partial class OrderMapper
   {
-    public partial TargetModel Map(TestNamespace.SourceDto source)
+    public partial TestNamespace.TargetModel Map(TestNamespace.SourceDto source)
     {
       return new TestNamespace.TargetModel
       {

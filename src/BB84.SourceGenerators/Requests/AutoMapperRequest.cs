@@ -22,7 +22,6 @@ namespace BB84.SourceGenerators.Requests;
 /// <param name="ParameterName"> Gets or sets the parameter name. </param>
 /// <param name="SourceTypeFullName"> Gets or sets the fully qualified source type name. </param>
 /// <param name="TargetTypeFullName"> Gets or sets the fully qualified target (return) type name. </param>
-/// <param name="TargetTypeDisplayName"> Gets or sets the display name of the target type for the object initializer. </param>
 /// <param name="SourceIsNullable"> Gets or sets whether the source parameter is nullable. </param>
 /// <param name="PropertyMappings"> Gets or sets the property mappings (target property name -> source property name). </param>
 internal sealed record AutoMapperRequest(
@@ -37,7 +36,6 @@ internal sealed record AutoMapperRequest(
 	string ParameterName,
 	string SourceTypeFullName,
 	string TargetTypeFullName,
-	string TargetTypeDisplayName,
 	bool SourceIsNullable,
 	EquatableArray<AutoMapperPropertyMapping> PropertyMappings
 	);

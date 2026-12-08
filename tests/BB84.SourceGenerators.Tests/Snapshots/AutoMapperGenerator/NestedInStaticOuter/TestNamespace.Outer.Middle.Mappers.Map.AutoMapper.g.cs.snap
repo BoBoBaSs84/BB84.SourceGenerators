@@ -17,7 +17,7 @@ namespace TestNamespace
     {
       public static partial class Mappers
       {
-        public static partial TargetModel Map(TestNamespace.SourceDto source)
+        public static partial TestNamespace.TargetModel Map(TestNamespace.SourceDto source)
         {
           return new TestNamespace.TargetModel
           {

@@ -59,7 +59,7 @@ namespace TestNamespace
 		Assert.IsEmpty(diagnostics.Where(d => d.Severity == DiagnosticSeverity.Error));
 		Assert.IsNotEmpty(generatedSources);
 
-		string generated = generatedSources.First(s => s.Contains("partial TargetModel Map("));
+		string generated = generatedSources.First(s => s.Contains("partial TestNamespace.TargetModel Map("));
 		Assert.Contains("Id = source.Id", generated);
 		Assert.Contains("Name = source.Name", generated);
 	}
@@ -97,7 +97,7 @@ namespace TestNamespace
 		Assert.IsEmpty(diagnostics.Where(d => d.Severity == DiagnosticSeverity.Error));
 		Assert.IsNotEmpty(generatedSources);
 
-		string generated = generatedSources.First(s => s.Contains("partial TargetModel Map("));
+		string generated = generatedSources.First(s => s.Contains("partial TestNamespace.TargetModel Map("));
 		Assert.Contains("Name = source.CustomerName", generated);
 	}
 
@@ -163,7 +163,7 @@ namespace TestNamespace
 		Assert.IsEmpty(diagnostics.Where(d => d.Severity == DiagnosticSeverity.Error));
 		Assert.IsNotEmpty(generatedSources);
 
-		string generated = generatedSources.First(s => s.Contains("partial TargetModel Map("));
+		string generated = generatedSources.First(s => s.Contains("partial TestNamespace.TargetModel Map("));
 		Assert.Contains("if (source is null)", generated);
 		Assert.Contains("throw new System.ArgumentNullException(nameof(source))", generated);
 	}
@@ -294,9 +294,45 @@ namespace TestNamespace
 		Assert.IsEmpty(diagnostics.Where(d => d.Severity == DiagnosticSeverity.Error));
 		Assert.IsNotEmpty(generatedSources);
 
-		string generated = generatedSources.First(s => s.Contains("partial TargetModel Map("));
+		string generated = generatedSources.First(s => s.Contains("partial TestNamespace.TargetModel Map("));
 		Assert.Contains("Id = source.Id", generated);
 		Assert.Contains("Name = source.Name", generated);
+	}
+
+	[TestMethod]
+	public void TargetTypeFromOtherNamespaceShouldCompile()
+	{
+		string source = @"
+using BB84.SourceGenerators.Attributes;
+using Models;
+
+namespace Models
+{
+	public class Order { public int Id { get; set; } }
+	public class OrderDto { public int Id { get; set; } }
+}
+
+namespace Mapping
+{
+	public partial class OrderMapper
+	{
+		[GenerateAutoMapper]
+		public partial OrderDto Map(Order source);
+	}
+}";
+
+		SyntaxTree syntaxTree = CSharpSyntaxTree.ParseText(source);
+		CSharpCompilation compilation = CSharpCompilation.Create(
+			assemblyName: "OtherNamespaceTestAssembly",
+			syntaxTrees: [syntaxTree],
+			references: References,
+			options: new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary));
+
+		GeneratorDriver driver = CSharpGeneratorDriver.Create(new AttributeSourceGenerator(), new AutoMapperGenerator());
+		_ = driver.RunGeneratorsAndUpdateCompilation(compilation, out Compilation outputCompilation, out _);
+
+		ImmutableArray<Diagnostic> errors = [.. outputCompilation.GetDiagnostics().Where(d => d.Severity == DiagnosticSeverity.Error)];
+		Assert.IsEmpty(errors, string.Join("\n", errors.Select(e => e.ToString())));
 	}
 
 	[TestMethod]

@@ -541,6 +541,25 @@ internal static class SnapshotCases
 				}
 			}
 			"""),
+		["OtherNamespace"] = new("""
+			using BB84.SourceGenerators.Attributes;
+			using Models;
+
+			namespace Models
+			{
+				public class Order { public int Id { get; set; } }
+				public class OrderDto { public int Id { get; set; } }
+			}
+
+			namespace Mapping
+			{
+				public partial class OrderMapper
+				{
+					[GenerateAutoMapper]
+					public partial OrderDto Map(Order source);
+				}
+			}
+			"""),
 	};
 
 	internal static readonly Dictionary<string, SnapshotCase> Builder = new()
