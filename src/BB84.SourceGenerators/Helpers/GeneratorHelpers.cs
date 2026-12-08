@@ -139,6 +139,50 @@ internal static class GeneratorHelpers
 	}
 
 	/// <summary>
+	/// Gets the type parameter list of a generic method, such as <c>&lt;T, TKey&gt;</c>. The same text
+	/// serves as the type argument list at a call site that forwards the method's own type parameters.
+	/// </summary>
+	/// <param name="method">The method symbol.</param>
+	/// <returns>The type parameter list, or an empty string if the method is not generic.</returns>
+	internal static string GetTypeParameterList(IMethodSymbol method)
+		=> method.TypeParameters.Length == 0
+			? string.Empty
+			: $"<{string.Join(", ", method.TypeParameters.Select(tp => tp.Name))}>";
+
+	/// <summary>
+	/// Gets the type parameter constraint clauses of a generic method, such as <c> where T : class, new()</c>.
+	/// </summary>
+	/// <param name="method">The method symbol.</param>
+	/// <param name="formatType">Formats a constraint type for the emitted code.</param>
+	/// <returns>The constraint clauses with a leading space, or an empty string if there are none.</returns>
+	internal static string GetTypeParameterConstraints(IMethodSymbol method, Func<ITypeSymbol, string> formatType)
+	{
+		List<string> clauses = [];
+		foreach (ITypeParameterSymbol tp in method.TypeParameters)
+		{
+			List<string> constraints = [];
+
+			if (tp.HasReferenceTypeConstraint)
+				constraints.Add("class");
+			else if (tp.HasValueTypeConstraint)
+				constraints.Add("struct");
+			else if (tp.HasNotNullConstraint)
+				constraints.Add("notnull");
+
+			foreach (ITypeSymbol constraintType in tp.ConstraintTypes)
+				constraints.Add(formatType(constraintType));
+
+			if (tp.HasConstructorConstraint)
+				constraints.Add("new()");
+
+			if (constraints.Count > 0)
+				clauses.Add($"where {tp.Name} : {string.Join(", ", constraints)}");
+		}
+
+		return clauses.Count == 0 ? string.Empty : " " + string.Join(" ", clauses);
+	}
+
+	/// <summary>
 	/// Returns the fully-qualified metadata name, the simple type name, and the short name
 	/// (without the "Attribute" suffix) for the given attribute type.
 	/// </summary>

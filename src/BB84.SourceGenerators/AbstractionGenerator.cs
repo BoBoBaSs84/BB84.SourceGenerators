@@ -160,7 +160,7 @@ public sealed class AbstractionGenerator : IIncrementalGenerator
 	private static string CreateMethodUsing(INamedTypeSymbol targetType, IMethodSymbol methodSymbol)
 	{
 		IEnumerable<string> parameters = methodSymbol.Parameters.Select(p => $"{GetCallSiteModifier(p)}{p.Name}");
-		return $"{targetType}.{methodSymbol.Name}({string.Join(", ", parameters)})";
+		return $"{targetType}.{methodSymbol.Name}{GeneratorHelpers.GetTypeParameterList(methodSymbol)}({string.Join(", ", parameters)})";
 	}
 
 	/// <summary>
@@ -175,7 +175,9 @@ public sealed class AbstractionGenerator : IIncrementalGenerator
 	private static string CreateMethodSignature(IMethodSymbol methodSymbol)
 	{
 		IEnumerable<string> parameters = methodSymbol.Parameters.Select(p => $"{GetParameterModifier(p)}{p.Type} {p.Name}");
-		return $"{methodSymbol.ReturnType} {methodSymbol.Name}({string.Join(", ", parameters)})";
+		string typeParameters = GeneratorHelpers.GetTypeParameterList(methodSymbol);
+		string constraints = GeneratorHelpers.GetTypeParameterConstraints(methodSymbol, t => t.ToDisplayString());
+		return $"{methodSymbol.ReturnType} {methodSymbol.Name}{typeParameters}({string.Join(", ", parameters)}){constraints}";
 	}
 
 	/// <summary>
@@ -244,7 +246,8 @@ public sealed class AbstractionGenerator : IIncrementalGenerator
 	private static string CreateMethodComment(INamedTypeSymbol targetType, IMethodSymbol methodSymbol)
 	{
 		IEnumerable<string> parameters = methodSymbol.Parameters.Select(p => $"{GetCrefParameterModifier(p)}{GetCrefTypeName(p.Type)}");
-		return $"/// <inheritdoc cref=\"{targetType}.{methodSymbol.Name}({string.Join(", ", parameters)})\"/>";
+		string typeParameters = GeneratorHelpers.GetTypeParameterList(methodSymbol).Replace('<', '{').Replace('>', '}');
+		return $"/// <inheritdoc cref=\"{targetType}.{methodSymbol.Name}{typeParameters}({string.Join(", ", parameters)})\"/>";
 	}
 
 	/// <summary>

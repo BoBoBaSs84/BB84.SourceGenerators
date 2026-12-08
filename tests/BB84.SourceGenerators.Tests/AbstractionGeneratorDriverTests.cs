@@ -238,6 +238,62 @@ namespace TestNamespace
 		Assert.IsEmpty(missingDocs);
 	}
 
+	[TestMethod]
+	public void GenericMethodShouldKeepTypeParametersAndConstraints()
+	{
+		const string source = @"
+using BB84.SourceGenerators.Attributes;
+
+namespace TestNamespace
+{
+	/// <summary>Store.</summary>
+	public static class Store
+	{
+		/// <summary>Echo.</summary>
+		public static T Echo<T>(T value) where T : class => value;
+		/// <summary>Pick.</summary>
+		public static TKey Pick<TKey, TValue>(TKey key, TValue value) where TKey : System.IComparable<TKey>, new() where TValue : struct => key;
+	}
+
+	/// <summary>Store provider.</summary>
+	[GenerateAbstraction(typeof(Store), typeof(IStoreProvider), typeof(StoreProvider))]
+	public sealed partial class StoreProvider { }
+
+	/// <summary>Store abstraction.</summary>
+	public partial interface IStoreProvider { }
+}";
+		CSharpParseOptions parseOptions = new(LanguageVersion.Latest, DocumentationMode.Diagnose);
+		SyntaxTree syntaxTree = CSharpSyntaxTree.ParseText(source, parseOptions);
+
+		CSharpCompilation compilation = CSharpCompilation.Create(
+			assemblyName: "AbstractionDriverTestAssembly",
+			syntaxTrees: [syntaxTree],
+			references: References,
+			options: new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary));
+
+		IIncrementalGenerator[] generators = [new AttributeSourceGenerator(), new AbstractionGenerator()];
+
+		GeneratorDriver driver = CSharpGeneratorDriver.Create(generators.Select(GeneratorExtensions.AsSourceGenerator), parseOptions: parseOptions);
+		driver = driver.RunGeneratorsAndUpdateCompilation(compilation, out Compilation outputCompilation, out _);
+
+		string[] generated = [.. driver.GetRunResult().GeneratedTrees.Select(t => t.GetText().ToString())];
+		string abstraction = generated.First(s => s.Contains("partial interface IStoreProvider"));
+		string impl = generated.First(s => s.Contains("partial class StoreProvider"));
+
+		Assert.Contains("/// <inheritdoc cref=\"TestNamespace.Store.Echo{T}(T)\"/>", abstraction);
+		Assert.Contains("T Echo<T>(T value) where T : class;", abstraction);
+		Assert.Contains("TKey Pick<TKey, TValue>(TKey key, TValue value) where TKey : System.IComparable<TKey>, new() where TValue : struct;", abstraction);
+		Assert.Contains("=> TestNamespace.Store.Echo<T>(value);", impl);
+		Assert.Contains("=> TestNamespace.Store.Pick<TKey, TValue>(key, value);", impl);
+
+		// Only the abstraction output: the injected attributes need references this minimal set lacks on net472.
+		// CS1574: unresolvable cref in the generated <inheritdoc>.
+		ImmutableArray<Diagnostic> problems = [.. outputCompilation.GetDiagnostics()
+			.Where(d => d.Location.SourceTree?.FilePath.Contains("StoreProvider") == true)
+			.Where(d => d.Severity == DiagnosticSeverity.Error || d.Id == "CS1574")];
+		Assert.IsEmpty(problems, string.Join(Environment.NewLine, problems));
+	}
+
 	private static string[] RunGenerator(string source)
 	{
 		SyntaxTree syntaxTree = CSharpSyntaxTree.ParseText(source);

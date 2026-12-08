@@ -87,11 +87,12 @@ public sealed class DecoratorGenerator : IIncrementalGenerator
 					methods.Add(new DecoratorMethod(
 						method.ReturnType.ToMinimalDisplayString(),
 						method.Name,
-						GetTypeParameterList(method),
-						GetTypeParameterConstraints(method),
+						GeneratorHelpers.GetTypeParameterList(method),
+						GeneratorHelpers.GetTypeParameterConstraints(method, t => t.ToMinimalDisplayString()),
 						GetParameterList(method),
 						GetArgumentList(method),
-						GetTypeArgumentList(method),
+						// Type arguments at the call site are the method's own type parameter names.
+						GeneratorHelpers.GetTypeParameterList(method),
 						method.ReturnsVoid));
 					break;
 				case IPropertySymbol property:
@@ -285,52 +286,6 @@ public sealed class DecoratorGenerator : IIncrementalGenerator
 		}
 
 		return string.Join(", ", parts);
-	}
-
-	private static string GetTypeParameterList(IMethodSymbol method)
-	{
-		if (method.TypeParameters.Length == 0)
-			return string.Empty;
-
-		List<string> parts = [];
-		foreach (ITypeParameterSymbol tp in method.TypeParameters)
-			parts.Add(tp.Name);
-
-		return $"<{string.Join(", ", parts)}>";
-	}
-
-	// Type arguments at the call site are the method's own type parameter names.
-	private static string GetTypeArgumentList(IMethodSymbol method)
-		=> GetTypeParameterList(method);
-
-	private static string GetTypeParameterConstraints(IMethodSymbol method)
-	{
-		if (method.TypeParameters.Length == 0)
-			return string.Empty;
-
-		List<string> clauses = [];
-		foreach (ITypeParameterSymbol tp in method.TypeParameters)
-		{
-			List<string> constraints = [];
-
-			if (tp.HasReferenceTypeConstraint)
-				constraints.Add("class");
-			else if (tp.HasValueTypeConstraint)
-				constraints.Add("struct");
-			else if (tp.HasNotNullConstraint)
-				constraints.Add("notnull");
-
-			foreach (ITypeSymbol constraintType in tp.ConstraintTypes)
-				constraints.Add(constraintType.ToMinimalDisplayString());
-
-			if (tp.HasConstructorConstraint)
-				constraints.Add("new()");
-
-			if (constraints.Count > 0)
-				clauses.Add($"where {tp.Name} : {string.Join(", ", constraints)}");
-		}
-
-		return clauses.Count == 0 ? string.Empty : " " + string.Join(" ", clauses);
 	}
 
 	/// <summary>
