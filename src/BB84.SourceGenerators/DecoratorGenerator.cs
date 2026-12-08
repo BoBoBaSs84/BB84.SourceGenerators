@@ -93,7 +93,8 @@ public sealed class DecoratorGenerator : IIncrementalGenerator
 						GetArgumentList(method),
 						// Type arguments at the call site are the method's own type parameter names.
 						GeneratorHelpers.GetTypeParameterList(method),
-						method.ReturnsVoid));
+						method.ReturnsVoid,
+						GetResultName(method)));
 					break;
 				case IPropertySymbol property:
 					properties.Add(new DecoratorProperty(
@@ -201,7 +202,7 @@ public sealed class DecoratorGenerator : IIncrementalGenerator
 
 	private static void AppendMethodDelegation(SourceBuilder sb, DecoratorMethod method, string innerAccess)
 	{
-		(string returnType, string methodName, string typeParameters, string typeConstraints, string parameters, string arguments, string typeArguments, bool isVoid) = method;
+		(string returnType, string methodName, string typeParameters, string typeConstraints, string parameters, string arguments, string typeArguments, bool isVoid, string resultName) = method;
 
 		sb.AppendLine("/// <inheritdoc/>");
 		sb.AppendLine($"public virtual {returnType} {methodName}{typeParameters}({parameters}){typeConstraints}");
@@ -214,9 +215,9 @@ public sealed class DecoratorGenerator : IIncrementalGenerator
 		}
 		else
 		{
-			sb.AppendLine($"{returnType} result = {innerAccess}.{methodName}{typeArguments}({arguments});");
+			sb.AppendLine($"{returnType} {resultName} = {innerAccess}.{methodName}{typeArguments}({arguments});");
 			sb.AppendLine($"On{methodName}Executed();");
-			sb.AppendLine("return result;");
+			sb.AppendLine($"return {resultName};");
 		}
 		sb.CloseBrace();
 	}
@@ -280,12 +281,28 @@ public sealed class DecoratorGenerator : IIncrementalGenerator
 		List<string> parts = [];
 		foreach (IParameterSymbol param in method.Parameters)
 		{
-			string modifier = GeneratorHelpers.GetRefKindModifier(param, includeIn: true, includeParams: false, includeRefReadOnly: true);
+			// A ref readonly parameter is declared 'ref readonly' but passed as 'in' at the call site.
+			string modifier = param.RefKind == RefKind.RefReadOnlyParameter
+				? "in "
+				: GeneratorHelpers.GetRefKindModifier(param, includeIn: true, includeParams: false, includeRefReadOnly: false);
 
 			parts.Add($"{modifier}{param.Name}");
 		}
 
 		return string.Join(", ", parts);
+	}
+
+	/// <summary>
+	/// Gets a name for the local that holds the inner call's result, prefixed with underscores
+	/// until it no longer clashes with a parameter name.
+	/// </summary>
+	private static string GetResultName(IMethodSymbol method)
+	{
+		string name = "result";
+		while (method.Parameters.Any(p => p.Name == name))
+			name = "_" + name;
+
+		return name;
 	}
 
 	/// <summary>
