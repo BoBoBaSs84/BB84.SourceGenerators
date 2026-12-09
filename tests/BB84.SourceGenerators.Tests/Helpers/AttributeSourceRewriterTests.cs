@@ -5,6 +5,9 @@
 // LICENSE file in the root directory of this source tree.
 using BB84.SourceGenerators.Helpers;
 
+using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp;
+
 namespace BB84.SourceGenerators.Tests.Helpers;
 
 [TestClass]
@@ -86,5 +89,22 @@ public sealed class AttributeSourceRewriterTests
 		Assert.Contains("namespace BB84.SourceGenerators.Attributes", result);
 		Assert.Contains("[global::System.Diagnostics.CodeAnalysis.ExcludeFromCodeCoverage]", result);
 		Assert.DoesNotContain("using ", result);
+	}
+
+	[TestMethod]
+	public void EmittedAttributesShouldResolveAllCrefsWithoutImplicitUsings()
+	{
+		CSharpParseOptions parseOptions = GeneratorDriverHarness.ParseOptions.WithDocumentationMode(DocumentationMode.Diagnose);
+		CSharpCompilation compilation = CSharpCompilation.Create(
+			assemblyName: "CrefAssembly",
+			syntaxTrees: [CSharpSyntaxTree.ParseText(string.Empty, parseOptions)],
+			references: GeneratorDriverHarness.References,
+			options: new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary));
+		GeneratorDriver driver = CSharpGeneratorDriver.Create([new AttributeSourceGenerator().AsSourceGenerator()], parseOptions: parseOptions);
+
+		driver.RunGeneratorsAndUpdateCompilation(compilation, out Compilation output, out _);
+
+		Diagnostic[] crefDiagnostics = [.. output.GetDiagnostics().Where(static d => d.Id is "CS1574" or "CS1580" or "CS1584")];
+		Assert.IsEmpty(crefDiagnostics, string.Join(Environment.NewLine, crefDiagnostics.Select(static d => d.ToString())));
 	}
 }

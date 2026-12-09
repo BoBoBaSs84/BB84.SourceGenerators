@@ -9,7 +9,7 @@ namespace BB84.SourceGenerators.Attributes;
 /// Indicates that the decorated property represents a key-value pair within an INI file section.
 /// The property should be of a primitive type such as <see cref="string"/>, <see cref="int"/>,
 /// <see cref="long"/>, <see cref="float"/>, <see cref="double"/>, <see cref="bool"/>,
-/// <see cref="decimal"/>, or <see cref="DateTime"/>.
+/// <see cref="decimal"/>, or <see cref="System.DateTime"/>.
 /// </summary>
 /// <param name="name">
 /// The key name in the INI file. If not specified, the property name is used.

@@ -20,7 +20,7 @@ internal sealed class GenerateIniFileAttribute(StringComparison stringComparison
 {
 	/// <summary>
 	/// Gets the value that determines how section and key names are compared when reading and writing INI file content.
-	/// The default value is <see cref="StringComparison.OrdinalIgnoreCase"/>, which means that section and key names will
+	/// The default value is <see cref="System.StringComparison.OrdinalIgnoreCase"/>, which means that section and key names will
 	/// be compared in a case-insensitive manner using ordinal comparison rules.
 	/// </summary>
 	public StringComparison StringComparison { get; } = stringComparison;
