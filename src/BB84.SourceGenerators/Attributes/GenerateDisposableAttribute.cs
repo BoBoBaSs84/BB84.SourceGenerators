@@ -8,14 +8,14 @@ namespace BB84.SourceGenerators.Attributes;
 
 /// <summary>
 /// Indicates that the decorated <c>class</c> should have the dispose pattern generated for it.
-/// The generated code implements <see cref="IDisposable"/> with a <c>Dispose(bool)</c> method,
+/// The generated code implements <see cref="System.IDisposable"/> with a <c>Dispose(bool)</c> method,
 /// a <c>ThrowIfDisposed()</c> guard, and optionally a finalizer.
 /// </summary>
 /// <param name="generateFinalizer">
 /// When <see langword="true"/>, generates a finalizer that calls <c>Dispose(false)</c>.
 /// </param>
 /// <param name="async">
-/// When <see langword="true"/>, additionally implements <see cref="IAsyncDisposable"/>
+/// When <see langword="true"/>, additionally implements <see cref="System.IAsyncDisposable"/>
 /// with <c>DisposeAsync()</c> and <c>DisposeAsyncCore()</c>.
 /// </param>
 [AttributeUsage(AttributeTargets.Class, Inherited = false, AllowMultiple = false)]
@@ -27,7 +27,7 @@ internal sealed class GenerateDisposableAttribute(bool generateFinalizer = false
 	public bool GenerateFinalizer => generateFinalizer;
 
 	/// <summary>
-	/// Gets a value indicating whether <see cref="IAsyncDisposable"/> should be implemented.
+	/// Gets a value indicating whether <see cref="System.IAsyncDisposable"/> should be implemented.
 	/// </summary>
 	public bool Async => async;
 }

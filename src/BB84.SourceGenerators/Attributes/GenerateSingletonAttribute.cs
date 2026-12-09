@@ -18,7 +18,7 @@ namespace BB84.SourceGenerators.Attributes;
 internal sealed class GenerateSingletonAttribute(bool useLazy = true) : Attribute
 {
 	/// <summary>
-	/// Gets a value indicating whether the singleton should use <see cref="Lazy{T}"/>
+	/// Gets a value indicating whether the singleton should use <see cref="System.Lazy{T}"/>
 	/// for thread-safe lazy initialization.
 	/// </summary>
 	public bool UseLazy => useLazy;
