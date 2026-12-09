@@ -184,10 +184,10 @@ public sealed class ValidatorGenerator : IIncrementalGenerator
 				AppendStringLengthValidation(sb, propertyName, rule);
 				break;
 			case ValidatorRuleKind.MinLength:
-				AppendMinLengthValidation(sb, propertyName, rule);
+				AppendMinLengthValidation(sb, propertyName, GetLengthAccessor(property), rule);
 				break;
 			case ValidatorRuleKind.MaxLength:
-				AppendMaxLengthValidation(sb, propertyName, rule);
+				AppendMaxLengthValidation(sb, propertyName, GetLengthAccessor(property), rule);
 				break;
 			case ValidatorRuleKind.RegularExpression:
 				AppendRegularExpressionValidation(sb, propertyName, rule, regexFields);
@@ -262,21 +262,25 @@ public sealed class ValidatorGenerator : IIncrementalGenerator
 		}
 	}
 
-	private static void AppendMinLengthValidation(SourceBuilder sb, string propertyName, ValidatorRule rule)
+	private static void AppendMinLengthValidation(SourceBuilder sb, string propertyName, string lengthAccessor, ValidatorRule rule)
 	{
 		string message = rule.ErrorMessage ?? $"The field {propertyName} must be a string or collection with a minimum length of {rule.MinValue}.";
 
-		sb.AppendLine($"if ({propertyName} != null && {propertyName}.Length < {rule.MinValue})");
+		sb.AppendLine($"if ({propertyName} != null && {propertyName}.{lengthAccessor} < {rule.MinValue})");
 		AppendAddError(sb, propertyName, message);
 	}
 
-	private static void AppendMaxLengthValidation(SourceBuilder sb, string propertyName, ValidatorRule rule)
+	private static void AppendMaxLengthValidation(SourceBuilder sb, string propertyName, string lengthAccessor, ValidatorRule rule)
 	{
 		string message = rule.ErrorMessage ?? $"The field {propertyName} must be a string or collection with a maximum length of {rule.MaxValue}.";
 
-		sb.AppendLine($"if ({propertyName} != null && {propertyName}.Length > {rule.MaxValue})");
+		sb.AppendLine($"if ({propertyName} != null && {propertyName}.{lengthAccessor} > {rule.MaxValue})");
 		AppendAddError(sb, propertyName, message);
 	}
+
+	// Strings and arrays expose Length; other collections expose Count.
+	private static string GetLengthAccessor(ValidatorProperty property)
+		=> property.IsCollection && !property.IsArray ? "Count" : "Length";
 
 	private static void AppendRegularExpressionValidation(SourceBuilder sb, string propertyName, ValidatorRule rule, Dictionary<string, RegexFieldInfo> regexFields)
 	{

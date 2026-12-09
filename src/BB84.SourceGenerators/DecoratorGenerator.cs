@@ -65,7 +65,7 @@ public sealed class DecoratorGenerator : IIncrementalGenerator
 			.Select(interfaceSymbol => CreateInterface(interfaceSymbol, primaryCovers))
 			.ToEquatableArray();
 
-		return GeneratorResult<DecoratorRequest>.FromRequest(new DecoratorRequest(type, primaryInterface.ToPropertyTypeDisplayString(), interfaceInfos));
+		return GeneratorResult<DecoratorRequest>.FromRequest(new DecoratorRequest(type, primaryInterface.ToPropertyTypeDisplayString(), interfaceInfos, classSymbol.IsSealed));
 	}
 
 	private static DecoratorInterface CreateInterface(INamedTypeSymbol interfaceSymbol, HashSet<string> primaryCovers)
@@ -119,20 +119,20 @@ public sealed class DecoratorGenerator : IIncrementalGenerator
 
 		sb.BeginTypeFile(GeneratorNames.DecoratorGeneratorFullName, type.NamespaceName, type.OuterClasses, FileUsings);
 
-		AppendPartialClass(sb, type.Name, type.Accessibility, request.InnerTypeName, request.Interfaces);
+		AppendPartialClass(sb, type.Name, type.Accessibility, request.InnerTypeName, request.Interfaces, request.IsSealed ? "public" : "public virtual");
 
 		sb.EndTypeFile(type.OuterClasses);
 
 		GeneratorHelpers.AddTypeSource(context, type.NamespaceName, type.OuterClasses, type.Name, "Decorator", sb);
 	}
 
-	private static void AppendPartialClass(SourceBuilder sb, string className, string accessibility, string innerTypeName, EquatableArray<DecoratorInterface> interfaceInfos)
+	private static void AppendPartialClass(SourceBuilder sb, string className, string accessibility, string innerTypeName, EquatableArray<DecoratorInterface> interfaceInfos, string memberModifiers)
 	{
 		sb.OpenClass(accessibility, className);
 
 		AppendConstructor(sb, className, innerTypeName);
 		AppendHooks(sb, interfaceInfos);
-		AppendMemberDelegations(sb, interfaceInfos);
+		AppendMemberDelegations(sb, interfaceInfos, memberModifiers);
 
 		sb.CloseClass();
 	}
@@ -173,7 +173,7 @@ public sealed class DecoratorGenerator : IIncrementalGenerator
 		}
 	}
 
-	private static void AppendMemberDelegations(SourceBuilder sb, EquatableArray<DecoratorInterface> interfaceInfos)
+	private static void AppendMemberDelegations(SourceBuilder sb, EquatableArray<DecoratorInterface> interfaceInfos, string memberModifiers)
 	{
 		// Generate members for all interfaces
 		foreach (DecoratorInterface info in interfaceInfos)
@@ -183,29 +183,29 @@ public sealed class DecoratorGenerator : IIncrementalGenerator
 			foreach (DecoratorMethod method in info.Methods)
 			{
 				sb.AppendLine();
-				AppendMethodDelegation(sb, method, innerAccess);
+				AppendMethodDelegation(sb, method, innerAccess, memberModifiers);
 			}
 
 			foreach (DecoratorProperty property in info.Properties)
 			{
 				sb.AppendLine();
-				AppendPropertyDelegation(sb, property, innerAccess);
+				AppendPropertyDelegation(sb, property, innerAccess, memberModifiers);
 			}
 
 			foreach ((string eventType, string eventName) in info.Events)
 			{
 				sb.AppendLine();
-				AppendEventDelegation(sb, eventType, eventName, innerAccess);
+				AppendEventDelegation(sb, eventType, eventName, innerAccess, memberModifiers);
 			}
 		}
 	}
 
-	private static void AppendMethodDelegation(SourceBuilder sb, DecoratorMethod method, string innerAccess)
+	private static void AppendMethodDelegation(SourceBuilder sb, DecoratorMethod method, string innerAccess, string memberModifiers)
 	{
 		(string returnType, string methodName, string typeParameters, string typeConstraints, string parameters, string arguments, string typeArguments, bool isVoid, string resultName) = method;
 
 		sb.AppendLine("/// <inheritdoc/>");
-		sb.AppendLine($"public virtual {returnType} {methodName}{typeParameters}({parameters}){typeConstraints}");
+		sb.AppendLine($"{memberModifiers} {returnType} {methodName}{typeParameters}({parameters}){typeConstraints}");
 		sb.OpenBrace();
 		sb.AppendLine($"On{methodName}Executing();");
 		if (isVoid)
@@ -222,7 +222,7 @@ public sealed class DecoratorGenerator : IIncrementalGenerator
 		sb.CloseBrace();
 	}
 
-	private static void AppendPropertyDelegation(SourceBuilder sb, DecoratorProperty property, string innerAccess)
+	private static void AppendPropertyDelegation(SourceBuilder sb, DecoratorProperty property, string innerAccess, string memberModifiers)
 	{
 		(string propertyType, string propertyName, bool hasGetter, bool hasSetter) = property;
 
@@ -230,7 +230,7 @@ public sealed class DecoratorGenerator : IIncrementalGenerator
 
 		if (hasGetter && hasSetter)
 		{
-			sb.AppendLine($"public virtual {propertyType} {propertyName}");
+			sb.AppendLine($"{memberModifiers} {propertyType} {propertyName}");
 			sb.OpenBrace();
 			sb.AppendLine($"get => {innerAccess}.{propertyName};");
 			sb.AppendLine($"set => {innerAccess}.{propertyName} = value;");
@@ -238,24 +238,24 @@ public sealed class DecoratorGenerator : IIncrementalGenerator
 		}
 		else if (hasGetter)
 		{
-			sb.AppendLine($"public virtual {propertyType} {propertyName}");
+			sb.AppendLine($"{memberModifiers} {propertyType} {propertyName}");
 			sb.Indent();
 			sb.AppendLine($"=> {innerAccess}.{propertyName};");
 			sb.Outdent();
 		}
 		else if (hasSetter)
 		{
-			sb.AppendLine($"public virtual {propertyType} {propertyName}");
+			sb.AppendLine($"{memberModifiers} {propertyType} {propertyName}");
 			sb.OpenBrace();
 			sb.AppendLine($"set => {innerAccess}.{propertyName} = value;");
 			sb.CloseBrace();
 		}
 	}
 
-	private static void AppendEventDelegation(SourceBuilder sb, string eventType, string eventName, string innerAccess)
+	private static void AppendEventDelegation(SourceBuilder sb, string eventType, string eventName, string innerAccess, string memberModifiers)
 	{
 		sb.AppendLine("/// <inheritdoc/>");
-		sb.AppendLine($"public virtual event {eventType} {eventName}");
+		sb.AppendLine($"{memberModifiers} event {eventType} {eventName}");
 		sb.OpenBrace();
 		sb.AppendLine($"add => {innerAccess}.{eventName} += value;");
 		sb.AppendLine($"remove => {innerAccess}.{eventName} -= value;");

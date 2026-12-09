@@ -47,7 +47,7 @@ public sealed class LanguageVersionTests
 		new(nameof(DecoratorGenerator), SnapshotCases.Decorator, () => [new DecoratorGenerator()]),
 		new(nameof(DisposableGenerator), SnapshotCases.Disposable, () => [new DisposableGenerator()]),
 		new(nameof(EnumeratorExtensionsGenerator), SnapshotCases.EnumeratorExtensions, () => [new EnumeratorExtensionsGenerator()]),
-		new(nameof(EnvironmentVariablesGenerator), SnapshotCases.EnvironmentVariables, () => [new EnvironmentVariablesGenerator()]),
+		new(nameof(EnvironmentVariablesGenerator), SnapshotCases.EnvironmentVariables, () => [new EnumeratorExtensionsGenerator(), new EnvironmentVariablesGenerator()]),
 		new(nameof(EqualityGenerator), SnapshotCases.Equality, () => [new EqualityGenerator()]),
 		new(nameof(FactoryGenerator), SnapshotCases.Factory, () => [new FactoryGenerator()]),
 		new(nameof(IniFileGenerator), SnapshotCases.IniFile, () => [new IniFileGenerator()]),

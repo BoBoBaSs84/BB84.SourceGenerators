@@ -134,7 +134,7 @@ public sealed class SnapshotTests
 	[DataRow("NestedAndAsIs")]
 	[DataRow("Diagnostics")]
 	public void EnvironmentVariables(string caseName)
-		=> Verify(nameof(EnvironmentVariablesGenerator), caseName, SnapshotCases.EnvironmentVariables, new EnvironmentVariablesGenerator());
+		=> Verify(nameof(EnvironmentVariablesGenerator), caseName, SnapshotCases.EnvironmentVariables, new EnumeratorExtensionsGenerator(), new EnvironmentVariablesGenerator());
 
 	[TestMethod]
 	[DataRow("Plain")]
@@ -232,8 +232,15 @@ public sealed class SnapshotTests
 	private static void Verify(string generatorName, string caseName, IReadOnlyDictionary<string, SnapshotCase> cases, params IIncrementalGenerator[] generators)
 	{
 		SnapshotCase snapshotCase = cases[caseName];
-		GeneratorDriverRunResult result = GeneratorDriverHarness.Run(snapshotCase.Source, snapshotCase.Nullable, generators);
+		GeneratorDriverRunResult result = GeneratorDriverHarness.Run(snapshotCase.Source, snapshotCase.Nullable, out Compilation output, generators);
 		SnapshotAssert.Match(result, generatorName, caseName);
+
+		// Cases that expect generator errors pin invalid input, so only the generated sources must compile there.
+		bool expectsErrors = result.Diagnostics.Any(static d => d.Severity == DiagnosticSeverity.Error);
+		string[] errors = [.. output.GetDiagnostics()
+			.Where(d => d.Severity == DiagnosticSeverity.Error && (!expectsErrors || (d.Location.SourceTree is SyntaxTree tree && result.GeneratedTrees.Contains(tree))))
+			.Select(static d => $"{d.Id} {d.Location.GetLineSpan()}: {d.GetMessage(CultureInfo.InvariantCulture)}")];
+		Assert.IsEmpty(errors, string.Join(Environment.NewLine, errors));
 	}
 #endif
 

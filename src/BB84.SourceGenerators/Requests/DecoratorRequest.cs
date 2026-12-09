@@ -14,8 +14,10 @@ namespace BB84.SourceGenerators.Requests;
 /// <param name="Type">The decorator class to extend.</param>
 /// <param name="InnerTypeName">The type of the decorated inner instance (the first direct interface).</param>
 /// <param name="Interfaces">All implemented interfaces, including inherited ones, in depth-first order.</param>
+/// <param name="IsSealed">Whether the decorator class is sealed, so its members cannot be virtual.</param>
 internal sealed record DecoratorRequest(
 	TypeTargetInfo Type,
 	string InnerTypeName,
-	EquatableArray<DecoratorInterface> Interfaces
+	EquatableArray<DecoratorInterface> Interfaces,
+	bool IsSealed
 	);
