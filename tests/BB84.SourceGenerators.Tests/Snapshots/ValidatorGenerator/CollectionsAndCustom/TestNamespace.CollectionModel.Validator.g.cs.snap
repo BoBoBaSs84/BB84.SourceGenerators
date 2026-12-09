@@ -24,14 +24,14 @@ namespace TestNamespace
     {
       Dictionary<string, List<string>> errors = new Dictionary<string, List<string>>();
 
-      if (Items != null && Items.Length < 1)
+      if (Items != null && Items.Count < 1)
       {
         if (!errors.ContainsKey(nameof(Items)))
           errors[nameof(Items)] = new List<string>();
         errors[nameof(Items)].Add("The field Items must be a string or collection with a minimum length of 1.");
       }
 
-      if (Items != null && Items.Length > 3)
+      if (Items != null && Items.Count > 3)
       {
         if (!errors.ContainsKey(nameof(Items)))
           errors[nameof(Items)] = new List<string>();

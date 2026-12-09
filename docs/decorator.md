@@ -12,7 +12,7 @@ Decorators add cross-cutting behavior such as logging, caching or retries withou
 
 - Generates full interface delegation at compile time with zero runtime overhead
 - Replaces `DispatchProxy`, Castle.Core `DynamicProxy`, and manual decorator implementations
-- All generated members are virtual, enabling selective behavior overriding
+- All generated members are virtual, enabling selective behavior overriding (non-virtual when the decorator class is `sealed`)
 - Supports multiple interfaces on a single decorator class
 - Fully supports generic interface methods with type parameters and constraints
 - Delegates interface events via `add`/`remove` accessors

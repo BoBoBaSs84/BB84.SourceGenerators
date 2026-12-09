@@ -54,6 +54,18 @@ internal static class GeneratorDriverHarness
 		=> Run(CreateCompilation(source, nullable), generators);
 
 	/// <summary>
+	/// Runs the given generators on the source with the given nullable context and returns the
+	/// compilation that includes the generated sources.
+	/// </summary>
+	/// <param name="source">The C# source to compile.</param>
+	/// <param name="nullable">The nullable context of the compilation.</param>
+	/// <param name="output">The input compilation updated with the generated sources.</param>
+	/// <param name="generators">The generators to run after the attribute source generator.</param>
+	/// <returns>The run result of the generator driver.</returns>
+	internal static GeneratorDriverRunResult Run(string source, NullableContextOptions nullable, out Compilation output, params IIncrementalGenerator[] generators)
+		=> CreateDriver(generators).RunGeneratorsAndUpdateCompilation(CreateCompilation(source, nullable), out output, out _).GetRunResult();
+
+	/// <summary>
 	/// Runs the given generators on an existing compilation.
 	/// </summary>
 	/// <param name="compilation">The compilation to run the generators on.</param>
@@ -109,6 +121,7 @@ internal static class GeneratorDriverHarness
 			typeof(RequiredAttribute).Assembly,
 			typeof(Regex).Assembly,
 			typeof(ExcludeFromCodeCoverageAttribute).Assembly,
+			typeof(Stack<>).Assembly,
 			Assembly.Load("System.Runtime"),
 			Assembly.Load("netstandard"),
 		];
